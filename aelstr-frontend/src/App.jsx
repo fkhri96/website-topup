@@ -5,6 +5,8 @@ import Home from './pages/Home.jsx';
 import GamePage from './pages/GamePage.jsx';
 import CheckOrder from './pages/CheckOrder.jsx';
 import Promo from './pages/Promo.jsx';
+import Auth from './pages/Auth.jsx';
+import Verify from './pages/Verify.jsx';
 
 export default function App() {
   return (
@@ -16,6 +18,9 @@ export default function App() {
           <Route path="/game/:slug" element={<GamePage />} />
           <Route path="/transaksi" element={<CheckOrder />} />
           <Route path="/promo" element={<Promo />} />
+          <Route path="/masuk" element={<Auth mode="login" />} />
+          <Route path="/daftar" element={<Auth mode="register" />} />
+          <Route path="/verifikasi" element={<Verify />} />
         </Routes>
       </main>
       <Chatbot />

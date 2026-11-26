@@ -1,9 +1,20 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const WA_NUMBER = '6289529026711';
-const IG_USERNAME = 'ryalways2';
+const IG_USERNAME = 'ryalways';
 
 export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const firstName = user?.name?.split(' ')[0];
+
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="AelSTR beranda">
@@ -39,8 +50,8 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             className="social-link ig"
-            aria-label="Instagram @ryalways"
-            title="@ryalways"
+            aria-label={`Instagram @${IG_USERNAME}`}
+            title={`@${IG_USERNAME}`}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -51,8 +62,19 @@ export default function Navbar() {
         </div>
 
         <div className="topbar-actions">
-          <button className="btn ghost">Masuk</button>
-          <button className="btn solid">Daftar</button>
+          {user ? (
+            <>
+              <span className="user-chip">Hai, {firstName}</span>
+              <button type="button" className="btn ghost" onClick={handleLogout}>
+                Keluar
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/masuk" className="btn ghost">Masuk</Link>
+              <Link to="/daftar" className="btn solid">Daftar</Link>
+            </>
+          )}
         </div>
       </div>
     </header>
