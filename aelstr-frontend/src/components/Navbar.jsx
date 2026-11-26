@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { confirmBox, toastSuccess } from '../lib/alert.js';
 
 const WA_NUMBER = '6289529026711';
 const IG_USERNAME = 'ryalways';
@@ -9,7 +10,16 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
+    const yes = await confirmBox({
+      title: 'Keluar dari akun?',
+      text: 'Kamu perlu masuk lagi untuk melihat riwayat.',
+      confirmText: 'Ya, keluar',
+      cancelText: 'Batal',
+    });
+    if (!yes) return;
+
     await logout();
+    toastSuccess('Kamu sudah keluar', 'Sampai jumpa lagi di AelSTR!');
     navigate('/');
   };
 

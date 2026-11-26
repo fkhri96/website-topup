@@ -1235,3 +1235,228 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 @media (max-width: 560px) {
   .auth-card { padding: 28px 20px 24px; }
 }
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.auth-tab {
+  text-align: center;
+  padding: 10px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.auth-tab:hover:not(.active) { color: var(--text); }
+.auth-tab.active {
+  background: linear-gradient(120deg, #7c3aed, #c026d3);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(168, 85, 247, 0.9);
+}
+
+/* Kolom dengan ikon di kiri */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap input {
+  width: 100%;
+  padding-left: 44px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-wrap input.has-toggle { padding-right: 46px; }
+.input-wrap input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+.input-icon {
+  position: absolute;
+  left: 15px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.input-wrap:focus-within .input-icon { color: #c084fc; }
+
+/* Tombol mata (tampilkan / sembunyikan password) */
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s, background 0.2s;
+}
+.pw-toggle:hover { color: var(--text); background: var(--surface-2); }
+.pw-toggle[aria-pressed='true'] { color: #c084fc; }
+
+/* Indikator kekuatan password */
+.pw-strength {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.pw-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.pw-bars span {
+  height: 5px;
+  border-radius: 99px;
+  transition: background 0.3s;
+}
+.pw-strength small { font-size: 12px; font-weight: 600; }
+
+/* Pesan konfirmasi password */
+.match-text {
+  margin-top: -6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.match-text.ok { color: #4fe08a; }
+.match-text.bad { color: #f6b5bf; }
+
+/* Error dengan animasi getar */
+.auth-error {
+  margin-bottom: 14px;
+  text-align: center;
+  animation: shake 0.45s;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Spinner saat memproses */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  vertical-align: -3px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Tombol submit auth */
+.auth-submit {
+  height: 48px;
+  margin-top: 8px;
+  font-size: 15px;
+  background: linear-gradient(120deg, var(--red), #c026d3);
+  border: none;
+}
+.auth-submit:not(:disabled):hover {
+  box-shadow: 0 10px 28px -8px rgba(229, 56, 79, 0.7);
+}
+.auth-submit:disabled { opacity: 0.7; cursor: wait; }
+
+@media (max-width: 560px) {
+  .auth-tab { font-size: 13px; padding: 9px; }
+}
+
+/* =========================================================
+   SWEETALERT (tema AelSTR)
+   ========================================================= */
+
+.ael-swal {
+  border-radius: 18px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 24px 60px -20px rgba(124, 58, 237, 0.55) !important;
+  font-family: var(--body) !important;
+  padding: 26px !important;
+}
+.ael-swal-title {
+  font-family: var(--display) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+}
+.ael-swal-text {
+  color: var(--muted) !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+.ael-swal-btn {
+  margin: 6px 4px 0;
+  padding: 11px 26px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(120deg, var(--red), #c026d3);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.ael-swal-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(229, 56, 79, 0.6);
+}
+.ael-swal-cancel {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+}
+.ael-swal-cancel:hover {
+  color: var(--text) !important;
+  border-color: var(--muted) !important;
+  box-shadow: none !important;
+}
+
+/* Toast di pojok kanan atas */
+.swal2-toast.ael-swal {
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+}
+.swal2-toast.ael-swal .ael-swal-title { font-size: 15px !important; }
+.swal2-toast.ael-swal .ael-swal-text { font-size: 13px !important; }
+.swal2-timer-progress-bar {
+  background: linear-gradient(90deg, #7c3aed, #c026d3) !important;
+}
+
+/* Animasi masuk dan keluar */
+.ael-swal-in { animation: swalIn 0.35s var(--ease-out) both; }
+.ael-swal-out { animation: swalOut 0.2s ease forwards; }
+@keyframes swalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes swalOut {
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ael-swal-in, .ael-swal-out { animation: none !important; }
+}
+.tabs {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}

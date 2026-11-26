@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import PasswordField from '../components/PasswordField.jsx';
+import { toastSuccess, toastError, toastInfo } from '../lib/alert.js';
 
 function IconMail() {
   return (
@@ -67,22 +68,27 @@ export default function Auth({ mode }) {
     setError('');
 
     if (!isLogin && form.password !== form.password_confirmation) {
+      toastError('Password belum sama', 'Ketik ulang password dengan benar.');
       return showError('Konfirmasi password tidak sama.');
     }
 
     setBusy(true);
     try {
       if (isLogin) {
-        await login({ email: form.email, password: form.password });
+        const u = await login({ email: form.email, password: form.password });
+        toastSuccess('Login berhasil', `Selamat datang, ${u.name.split(' ')[0]}!`);
         navigate('/', { replace: true });
       } else {
         const res = await register(form);
+        toastSuccess('Akun dibuat', 'Kode OTP sudah dikirim ke email kamu.');
         goToVerify(res.email);
       }
     } catch (err) {
       if (err.body?.needs_verification) {
+        toastInfo('Email belum diverifikasi', 'Kami kirim kode OTP baru ke email kamu.');
         goToVerify(err.body.email);
       } else {
+        toastError(isLogin ? 'Gagal masuk' : 'Gagal daftar', err.message);
         showError(err.message);
       }
     } finally {
@@ -178,11 +184,7 @@ export default function Auth({ mode }) {
             </>
           )}
 
-          <button
-            className="btn solid auth-submit"
-            type="submit"
-            disabled={busy}
-          >
+          <button className="btn solid auth-submit" type="submit" disabled={busy}>
             {busy ? (
               <>
                 <span className="spinner" />

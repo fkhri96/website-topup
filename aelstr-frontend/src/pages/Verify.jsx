@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { toastSuccess, toastError } from '../lib/alert.js';
 
 const RESEND_SECONDS = 60;
 
@@ -26,9 +27,12 @@ export default function Verify() {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
+          <img src="/logo.png" alt="AelSTR" className="auth-logo" />
           <h1>Verifikasi email</h1>
           <p className="auth-sub">Email tidak ditemukan. Silakan daftar atau masuk lagi.</p>
-          <p className="auth-switch"><Link to="/daftar">Ke halaman daftar</Link></p>
+          <p className="auth-switch">
+            <Link to="/daftar">Ke halaman daftar</Link>
+          </p>
         </div>
       </div>
     );
@@ -45,9 +49,11 @@ export default function Verify() {
 
     setBusy(true);
     try {
-      await verifyOtp(email, code);
+      const u = await verifyOtp(email, code);
+      toastSuccess('Email terverifikasi', `Selamat datang, ${u.name.split(' ')[0]}!`);
       navigate('/', { replace: true });
     } catch (err) {
+      toastError('Verifikasi gagal', err.message);
       setError(err.message);
     } finally {
       setBusy(false);
@@ -59,9 +65,11 @@ export default function Verify() {
     setInfo('');
     try {
       const res = await resendOtp(email);
+      toastSuccess('Kode baru terkirim', 'Cek kotak masuk atau folder spam.');
       setInfo(res.message);
       setCooldown(RESEND_SECONDS);
     } catch (err) {
+      toastError('Gagal kirim ulang', err.message);
       setError(err.message);
     }
   };
@@ -77,7 +85,7 @@ export default function Verify() {
           Kode berlaku 5 menit.
         </p>
 
-        {error && <p className="alert">{error}</p>}
+        {error && <p className="alert auth-error">{error}</p>}
         {info && <p className="info">{info}</p>}
 
         <form className="auth-form" onSubmit={handleVerify}>
@@ -93,8 +101,19 @@ export default function Verify() {
             autoFocus
           />
 
-          <button className="btn solid auth-submit" type="submit" disabled={busy || code.length !== 6}>
-            {busy ? 'Memverifikasi...' : 'Verifikasi'}
+          <button
+            className="btn solid auth-submit"
+            type="submit"
+            disabled={busy || code.length !== 6}
+          >
+            {busy ? (
+              <>
+                <span className="spinner" />
+                Memverifikasi...
+              </>
+            ) : (
+              'Verifikasi'
+            )}
           </button>
         </form>
 
