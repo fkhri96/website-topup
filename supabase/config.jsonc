@@ -1,0 +1,42 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "aelstr",
+
+  "db": {
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./seed.sql"]
+    }
+  },
+
+  "auth": {
+    // Ganti dengan alamat website saat sudah online
+    "site_url": "http://localhost:5173",
+    "minimum_password_length": 8,
+    "rate_limit": {
+      "email_sent": 100
+    },
+    "email": {
+      "enable_confirmations": true,
+      "max_frequency": "1m",
+      "otp_length": 6,
+      "otp_expiry": 300,
+      // Wajib: pengirim bawaan Supabase hanya bisa mengirim ke anggota tim
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "user": "env(SMTP_USER)",
+        "pass": "env(SMTP_PASS)",
+        "admin_email": "env(SMTP_USER)",
+        "sender_name": "AelSTR"
+      },
+      "template": {
+        "confirmation": {
+          "subject": "Kode verifikasi AelSTR",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      }
+    }
+  }
+}

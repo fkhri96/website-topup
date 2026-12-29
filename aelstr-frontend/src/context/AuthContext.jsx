@@ -1,55 +1,87 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api, TOKEN_STORAGE_KEY } from '../api.js';
+import { getSupabase, isConfigured } from '../lib/supabase.js';
 
 const AuthContext = createContext(null);
 
+const ERROR_MESSAGES = {
+  invalid_credentials: 'Email atau password salah.',
+  user_already_exists: 'Email sudah terdaftar. Silakan masuk.',
+  email_exists: 'Email sudah terdaftar. Silakan masuk.',
+  email_address_invalid: 'Alamat email tidak valid.',
+  weak_password: 'Password terlalu lemah. Pakai minimal 8 karakter.',
+  otp_expired: 'Kode salah atau sudah kedaluwarsa. Minta kode baru.',
+  over_email_send_rate_limit: 'Terlalu sering meminta kode. Tunggu sebentar lalu coba lagi.',
+  over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+};
+
+function unwrap({ data, error }) {
+  if (error) {
+    const message = ERROR_MESSAGES[error.code];
+    if (!message) console.error(error);
+    throw new Error(message ?? 'Terjadi kesalahan, coba lagi.');
+  }
+  return data;
+}
+
+const toUser = (u) =>
+  u ? { id: u.id, name: u.user_metadata?.name || u.email, email: u.email } : null;
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(!isConfigured);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!token) {
-      setReady(true);
-      return;
-    }
+    if (!isConfigured) return;
 
-    api.me()
-      .then((res) => setUser(res.user))
-      .catch(() => localStorage.removeItem(TOKEN_STORAGE_KEY))
-      .finally(() => setReady(true));
+    // Dipanggil sekali saat sesi tersimpan dibaca, lalu setiap login, logout, dan sesi habis
+    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
+      setUser(toUser(session?.user));
+      setReady(true);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const saveSession = ({ user: u, token }) => {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    setUser(u);
-  };
-
   // Daftar hanya membuat akun dan mengirim OTP, belum login
-  const register = (payload) => api.register(payload);
+  const register = async ({ name, email, password }) => {
+    const { user: u } = unwrap(
+      await getSupabase().auth.signUp({ email, password, options: { data: { name: name.trim() } } })
+    );
+    // Untuk email yang sudah aktif, Supabase membalas sukses dengan identities kosong
+    if (u?.identities?.length === 0) throw new Error(ERROR_MESSAGES.user_already_exists);
+    return { email: u.email };
+  };
 
   const verifyOtp = async (email, code) => {
-    const res = await api.verifyOtp({ email, code });
-    saveSession(res);
-    return res.user;
+    const { user: u } = unwrap(
+      await getSupabase().auth.verifyOtp({ email, token: code, type: 'email' })
+    );
+    return toUser(u);
   };
 
-  const resendOtp = (email) => api.resendOtp(email);
+  const resendOtp = async (email) => {
+    unwrap(await getSupabase().auth.resend({ type: 'signup', email }));
+    return { message: 'Kalau email terdaftar, kode baru sudah dikirim.' };
+  };
 
-  const login = async (payload) => {
-    const res = await api.login(payload);
-    saveSession(res);
-    return res.user;
+  const login = async ({ email, password }) => {
+    const res = await getSupabase().auth.signInWithPassword({ email, password });
+
+    if (res.error?.code === 'email_not_confirmed') {
+      const { error } = await getSupabase().auth.resend({ type: 'signup', email });
+      // Kalau baru saja dikirimi kode, kode terakhir masih bisa dipakai
+      if (error && error.code !== 'over_email_send_rate_limit') unwrap({ error });
+
+      const err = new Error('Email belum diverifikasi.');
+      err.body = { needs_verification: true, email };
+      throw err;
+    }
+
+    return toUser(unwrap(res).user);
   };
 
   const logout = async () => {
-    try {
-      await api.logout();
-    } catch {
-      // Token mungkin sudah tidak valid, tetap keluar dari sisi frontend
-    }
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    setUser(null);
+    // Hanya keluar dari perangkat ini
+    await getSupabase().auth.signOut({ scope: 'local' });
   };
 
   return (

@@ -1,54 +1,52 @@
-const BASE = '/api';
-const TOKEN_KEY = 'aelstr_token';
+import { getSupabase } from './lib/supabase.js';
 
-async function request(path, options = {}) {
-  const token = localStorage.getItem(TOKEN_KEY);
+const GENERIC_ERROR = 'Terjadi kesalahan, coba lagi.';
 
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+const GAME_COLUMNS = `
+  id, slug, name, publisher, category, initials, color, input_fields, is_popular,
+  products (id, name, bonus, base_price, price, discount_percent, badge)
+`;
 
-  const body = await res.json().catch(() => ({}));
+const selectGames = () =>
+  getSupabase()
+    .from('games')
+    .select(GAME_COLUMNS)
+    .order('price', { referencedTable: 'products' });
 
-  if (!res.ok) {
-    const firstError = body.errors
-      ? Object.values(body.errors)[0][0]
-      : body.message;
-    const err = new Error(firstError || 'Terjadi kesalahan, coba lagi.');
-    err.status = res.status;
-    err.body = body;
-    throw err;
+function unwrap({ data, error }) {
+  if (error) {
+    console.error(error);
+    throw new Error(GENERIC_ERROR);
   }
-
-  return body;
+  return data;
 }
 
-const post = (path, payload) =>
-  request(path, { method: 'POST', body: JSON.stringify(payload ?? {}) });
-
 export const api = {
-  getGames: (params = {}) => {
-    const qs = new URLSearchParams(params).toString();
-    return request(`/games${qs ? `?${qs}` : ''}`);
-  },
-  getGame: (slug) => request(`/games/${slug}`),
-  createOrder: (payload) => post('/orders', payload),
-  getOrder: (invoice) => request(`/orders/${encodeURIComponent(invoice)}`),
-  createPayment: (invoice) =>
-    request(`/orders/${encodeURIComponent(invoice)}/pay`, { method: 'POST' }),
+  getGames: async () =>
+    unwrap(await selectGames().order('is_popular', { ascending: false }).order('name')),
 
-  register: (payload) => post('/auth/register', payload),
-  login: (payload) => post('/auth/login', payload),
-  verifyOtp: (payload) => post('/auth/verify-otp', payload),
-  resendOtp: (email) => post('/auth/resend-otp', { email }),
-  logout: () => post('/auth/logout'),
-  me: () => request('/auth/me'),
+  getGame: async (slug) => {
+    const game = unwrap(await selectGames().eq('slug', slug).maybeSingle());
+    if (!game) throw new Error('Game tidak ditemukan.');
+    return game;
+  },
+
+  createOrder: async (productId, account) => {
+    const res = await getSupabase()
+      .rpc('create_order', { p_product_id: productId, p_account: account })
+      .single();
+    // P0001 adalah pesan yang sengaja ditulis untuk pembeli di fungsi create_order
+    if (res.error?.code === 'P0001') throw new Error(res.error.message);
+    return unwrap(res);
+  },
+
+  getOrder: async (invoice) => {
+    const order = unwrap(
+      await getSupabase().rpc('get_order', { p_invoice: invoice }).maybeSingle()
+    );
+    if (!order) throw new Error('Kode invoice tidak ditemukan. Periksa kembali kodenya.');
+    return order;
+  },
 };
 
 export const rupiah = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
-export const TOKEN_STORAGE_KEY = TOKEN_KEY;
