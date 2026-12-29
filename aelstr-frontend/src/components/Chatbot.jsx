@@ -23,7 +23,7 @@ const RULES = [
     linkLabel: 'Buka Cek Transaksi',
   },
   {
-    keys: ['promo', 'diskon', 'voucher', 'kode', 'gratis'],
+    keys: ['promo', 'diskon', 'gratis'],
     reply: 'Daftar promo terbaru ada di halaman Promo. Ada yang bisa langsung disalin dan dipakai.',
     link: '/promo',
     linkLabel: 'Lihat Promo',
@@ -36,12 +36,12 @@ const RULES = [
   {
     keys: ['userid', 'id', 'zone', 'server', 'region', 'akun'],
     reply:
-      'User ID ada di profil game kamu. Untuk Mobile Legends, Zone ID juga diisi (angka di dalam kurung setelah User ID). Pastikan akun berada di region Indonesia.',
+      'User ID biasanya ada di profil game kamu. Untuk Mobile Legends, Zone ID adalah angka di dalam kurung setelah User ID. Kalau ada pilihan server, pilih server tempat akunmu berada.',
   },
   {
     keys: ['gagal', 'error', 'belum', 'masuk', 'lama', 'hilang', 'salah'],
     reply:
-      'Simpan kode invoice (AEL-...) dan cek statusnya di Cek Transaksi. Kalau setelah beberapa saat diamond belum masuk, hubungi CS kami dengan menyertakan kode invoice.',
+      'Simpan kode invoice (AEL-...) dan cek statusnya di Cek Transaksi. Kalau setelah beberapa saat pesananmu belum masuk, hubungi CS kami dengan menyertakan kode invoice.',
     link: '/transaksi',
     linkLabel: 'Cek Transaksi',
     wa: true,
@@ -52,6 +52,13 @@ const RULES = [
     wa: true,
   },
   {
+    keys: ['voucher', 'kode', 'gift'],
+    reply:
+      'Voucher ada di tab Voucher pada halaman Topup. Isi nomor WhatsApp yang aktif, karena kode voucher dikirim ke nomor itu.',
+    link: '/',
+    linkLabel: 'Buka katalog',
+  },
+  {
     keys: ['harga', 'berapa', 'murah', 'price'],
     reply:
       'Harga setiap nominal tertera di halaman game, pada kartu pilihan nominal. Pilih game dulu dari katalog.',
@@ -59,7 +66,7 @@ const RULES = [
   {
     keys: ['cara', 'beli', 'order', 'pesan', 'topup', 'top', 'up', 'tutorial'],
     reply:
-      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi User ID (dan Zone ID untuk Mobile Legends).\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu bayar QRIS yang muncul.\n5. Kirim bukti bayar lewat WhatsApp.',
+      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu bayar QRIS yang muncul.\n5. Kirim bukti bayar lewat WhatsApp.',
   },
 ];
 

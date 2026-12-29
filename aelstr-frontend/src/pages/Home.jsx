@@ -5,7 +5,8 @@ import Banner from '../components/Banner.jsx';
 import GameArt from '../components/GameArt.jsx';
 import Reveal from '../components/Reveal.jsx';
 
-const TABS = ['Semua', 'MOBA', 'Battle Royale', 'Open World', 'Tactical FPS'];
+const TABS = ['Semua', 'Game', 'Voucher'];
+const PAGE_SIZE = 24;
 
 export default function Home() {
   const [games, setGames] = useState([]);
@@ -13,6 +14,7 @@ export default function Home() {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('Semua');
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   useEffect(() => {
     api.getGames()
@@ -43,7 +45,10 @@ export default function Home() {
               type="search"
               placeholder="Cari game atau voucher"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisible(PAGE_SIZE);
+              }}
             />
           </label>
         </div>
@@ -52,7 +57,7 @@ export default function Home() {
       {popular.length > 0 && !query && tab === 'Semua' && (
         <Reveal>
           <section className="block">
-            <h2 className="block-title">Paling sering di-top up</h2>
+            <h2 className="block-title">Game populer</h2>
             <div className="popular-row">
               {popular.map((g, i) => (
                 <GameTile key={g.slug} game={g} index={i} />
@@ -69,7 +74,10 @@ export default function Home() {
               <button
                 key={t}
                 className={t === tab ? 'tab active' : 'tab'}
-                onClick={() => setTab(t)}
+                onClick={() => {
+                  setTab(t);
+                  setVisible(PAGE_SIZE);
+                }}
               >
                 {t}
               </button>
@@ -87,15 +95,27 @@ export default function Home() {
           )}
 
           {!loading && !error && filtered.length === 0 && (
-            <p className="muted">Game "{query}" belum tersedia.</p>
+            <p className="muted">
+              {query ? `Game "${query}" belum tersedia.` : 'Belum ada game di kategori ini.'}
+            </p>
           )}
 
           {!loading && (
             <div className="game-grid">
-              {filtered.map((g, i) => (
-                <GameTile key={g.slug} game={g} index={i} />
+              {filtered.slice(0, visible).map((g, i) => (
+                <GameTile key={g.slug} game={g} index={i % PAGE_SIZE} />
               ))}
             </div>
+          )}
+
+          {filtered.length > visible && (
+            <button
+              type="button"
+              className="btn ghost more-btn"
+              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+            >
+              Tampilkan lebih banyak ({filtered.length - visible} lagi)
+            </button>
           )}
         </section>
       </Reveal>

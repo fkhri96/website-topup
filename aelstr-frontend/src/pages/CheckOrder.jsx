@@ -1,7 +1,6 @@
 import { Fragment, useState } from 'react';
 import { api, rupiah } from '../api.js';
 import QrisPayment from '../components/QrisPayment.jsx';
-import { FIELD_LABELS } from '../data/fields.js';
 
 const STATUS_LABEL = {
   pending: { text: 'Menunggu pembayaran', tone: 'wait' },
@@ -86,14 +85,12 @@ export default function CheckOrder() {
             <dt>Item</dt>
             <dd>{order.product}</dd>
 
-            {Object.entries(FIELD_LABELS).map(([field, label]) =>
-              order.account[field] ? (
-                <Fragment key={field}>
-                  <dt>{label}</dt>
-                  <dd>{order.account[field]}</dd>
-                </Fragment>
-              ) : null
-            )}
+            {order.account.map(({ label, value }) => (
+              <Fragment key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </Fragment>
+            ))}
 
             <dt>Total</dt>
             <dd>{rupiah(order.price)}</dd>

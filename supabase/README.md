@@ -70,10 +70,20 @@ Pembeli bisa melihat status terbaru di halaman Cek Transaksi.
 
 ## Mengubah harga, produk, atau QRIS
 
-- Harga dan produk: Table Editor > `products`. Untuk berhenti menjual produk, ubah `is_active` menjadi `false`.
+- Harga dan nominal: Table Editor > `products`. Untuk berhenti menjual nominal, ubah `is_active` menjadi `false`.
+- Data akun yang diminta tiap game: Table Editor > `games`, kolom `input_fields`.
+- Gambar game: simpan di `aelstr-frontend/src/assets/games` dengan nama slug game, misalnya `honor-of-kings.jpg`. Game tanpa gambar memakai inisial.
 - QRIS: ganti `STATIC_QRIS` di `aelstr-frontend/src/lib/qris.js` dengan isi QRIS yang baru.
 
-`seed.sql` mengembalikan harga ke nilai awal. Setelah harga diubah lewat dashboard, jalankan `db push` tanpa `--include-seed`.
+Harga di `seed.sql` diambil 30 Desember 2026, yaitu harga acuan ditambah Rp1.000, dan tidak ikut berubah sendiri. Cek harga modal secara berkala supaya tidak rugi.
+
+`db push --include-seed` hanya mengisi data pada database baru. Kalau `seed.sql` diubah setelah itu, jalankan langsung filenya:
+
+```
+npx supabase db query --remote -f supabase/seed.sql
+```
+
+Perintah ini mengembalikan semua harga ke isi `seed.sql`, termasuk yang sudah diubah lewat dashboard.
 
 ## Sebelum online
 

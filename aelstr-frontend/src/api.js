@@ -2,16 +2,7 @@ import { getSupabase } from './lib/supabase.js';
 
 const GENERIC_ERROR = 'Terjadi kesalahan, coba lagi.';
 
-const GAME_COLUMNS = `
-  id, slug, name, publisher, category, initials, color, input_fields, is_popular,
-  products (id, name, bonus, base_price, price, discount_percent, badge)
-`;
-
-const selectGames = () =>
-  getSupabase()
-    .from('games')
-    .select(GAME_COLUMNS)
-    .order('price', { referencedTable: 'products' });
+const GAME_COLUMNS = 'slug, name, publisher, category, initials, color';
 
 function unwrap({ data, error }) {
   if (error) {
@@ -22,11 +13,27 @@ function unwrap({ data, error }) {
 }
 
 export const api = {
+  // "inner" menyembunyikan game tanpa nominal aktif; satu nominal termurah cukup untuk harga "Mulai"
   getGames: async () =>
-    unwrap(await selectGames().order('is_popular', { ascending: false }).order('name')),
+    unwrap(
+      await getSupabase()
+        .from('games')
+        .select(`${GAME_COLUMNS}, is_popular, products!inner (price)`)
+        .order('is_popular', { ascending: false })
+        .order('name')
+        .order('price', { referencedTable: 'products' })
+        .limit(1, { referencedTable: 'products' })
+    ),
 
   getGame: async (slug) => {
-    const game = unwrap(await selectGames().eq('slug', slug).maybeSingle());
+    const game = unwrap(
+      await getSupabase()
+        .from('games')
+        .select(`${GAME_COLUMNS}, input_fields, products (id, section, name, price)`)
+        .eq('slug', slug)
+        .order('sort_order', { referencedTable: 'products' })
+        .maybeSingle()
+    );
     if (!game) throw new Error('Game tidak ditemukan.');
     return game;
   },

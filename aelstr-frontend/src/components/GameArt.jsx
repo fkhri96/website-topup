@@ -1,35 +1,28 @@
-import { useState } from 'react';
+// Gambar baru cukup ditaruh di src/assets/games dengan nama slug game, misalnya honor-of-kings.jpg
+const files = import.meta.glob('../assets/games/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
-const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
+const IMAGES = Object.fromEntries(
+  Object.entries(files).map(([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url])
+);
 
 export default function GameArt({ game, className = '' }) {
-  const [extIndex, setExtIndex] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const src = IMAGES[game.slug];
 
-  if (failed) {
+  if (!src) {
     return (
-      <span className={`tile-art ${className}`} style={{ background: game.color }}>
-        {game.initials}
+      <span className={`tile-art monogram ${className}`} style={{ '--game': game.color }} aria-hidden="true">
+        <span>{game.initials}</span>
       </span>
     );
   }
 
-  const src = `/games/${game.slug}.${EXTENSIONS[extIndex]}`;
-
   return (
     <span className={`tile-art has-image ${className}`} style={{ background: game.color }}>
-      <img
-        src={src}
-        alt={game.name}
-        loading="lazy"
-        onError={() => {
-          if (extIndex + 1 < EXTENSIONS.length) {
-            setExtIndex(extIndex + 1);
-          } else {
-            setFailed(true);
-          }
-        }}
-      />
+      <img src={src} alt="" width="400" height="500" loading="lazy" />
     </span>
   );
 }

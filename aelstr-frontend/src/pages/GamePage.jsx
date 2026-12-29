@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
 import GameArt from '../components/GameArt.jsx';
 import PayDialog from '../components/PayDialog.jsx';
-import { FIELD_LABELS, NUMERIC_FIELDS } from '../data/fields.js';
+import ProductSection from '../components/ProductSection.jsx';
 
 export default function GamePage() {
   const { slug } = useParams();
@@ -30,6 +30,15 @@ export default function GamePage() {
       .catch((e) => setLoadError(e.message));
   }, [slug]);
 
+  const sections = useMemo(() => {
+    const groups = new Map();
+    for (const p of game?.products ?? []) {
+      if (!groups.has(p.section)) groups.set(p.section, []);
+      groups.get(p.section).push(p);
+    }
+    return [...groups];
+  }, [game]);
+
   if (loadError) {
     return <div className="page"><p className="alert">{loadError}</p></div>;
   }
@@ -37,7 +46,7 @@ export default function GamePage() {
     return <div className="page"><p className="muted">Memuat...</p></div>;
   }
 
-  const fields = game.input_fields ?? [];
+  const fields = game.input_fields;
 
   const handleBuy = async () => {
     setFormError('');
@@ -46,8 +55,8 @@ export default function GamePage() {
       return setFormError('Pilih nominal dulu.');
     }
     for (const f of fields) {
-      if (!form[f]?.trim()) {
-        return setFormError(`${FIELD_LABELS[f] ?? f} wajib diisi.`);
+      if (!form[f.name]?.trim()) {
+        return setFormError(`${f.label} wajib diisi.`);
       }
     }
 
@@ -81,26 +90,22 @@ export default function GamePage() {
               <GameArt game={game} className="sm" />
               <div>
                 <h1>{game.name}</h1>
-                <p className="muted">{game.publisher} · Region Indonesia</p>
+                <p className="muted">{game.publisher}</p>
               </div>
             </div>
 
             <p className="notice">
-              Pastikan {(FIELD_LABELS[fields[0]] ?? 'ID').toLowerCase()} sudah benar
-              sebelum membayar. Akun wajib region Indonesia.
+              Pastikan {fields.map((f) => f.label).join(' dan ')} sudah benar sebelum membayar.
             </p>
 
             <div className="fields">
               {fields.map((f) => (
-                <label key={f} className="field">
-                  <span>{FIELD_LABELS[f] ?? f}</span>
-                  <input
-                    inputMode={NUMERIC_FIELDS.includes(f) ? 'numeric' : 'text'}
-                    placeholder={f === 'zone_id' ? 'Contoh: 2234' : `Masukkan ${FIELD_LABELS[f] ?? f}`}
-                    value={form[f] ?? ''}
-                    onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                  />
-                </label>
+                <AccountField
+                  key={f.name}
+                  field={f}
+                  value={form[f.name] ?? ''}
+                  onChange={(value) => setForm((prev) => ({ ...prev, [f.name]: value }))}
+                />
               ))}
             </div>
           </div>
@@ -119,26 +124,18 @@ export default function GamePage() {
             <h2 className="card-title">Pilih nominal</h2>
           </div>
 
-          <div className="product-grid">
-            {game.products.map((p) => (
-              <button
-                key={p.id}
-                className={selected?.id === p.id ? 'product selected' : 'product'}
-                onClick={() => setSelected(p)}
-              >
-                {p.badge && <span className="product-badge">{p.badge}</span>}
-                <strong>{p.name}</strong>
-                {p.bonus && <small>{p.bonus}</small>}
-                <span className="price-row">
-                  {p.discount_percent > 0 && <s>{rupiah(p.base_price)}</s>}
-                  {p.discount_percent > 0 && (
-                    <span className="off">{p.discount_percent}%</span>
-                  )}
-                </span>
-                <span className="price">{rupiah(p.price)}</span>
-              </button>
-            ))}
-          </div>
+          {sections.length === 0 && (
+            <p className="muted">Nominal untuk game ini sedang kosong. Coba lagi nanti.</p>
+          )}
+          {sections.map(([title, products]) => (
+            <ProductSection
+              key={`${game.slug}-${title}`}
+              title={sections.length > 1 ? title : ''}
+              products={products}
+              selectedId={selected?.id}
+              onSelect={setSelected}
+            />
+          ))}
         </section>
       </div>
 
@@ -162,5 +159,33 @@ export default function GamePage() {
 
       {order && <PayDialog order={order} onClose={handlePayClose} />}
     </div>
+  );
+}
+
+function AccountField({ field, value, onChange }) {
+  const { label, type, options } = field;
+
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {type === 'select' ? (
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Pilih {label}</option>
+          {options.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+      ) : (
+        <input
+          inputMode={type === 'number' ? 'numeric' : 'text'}
+          placeholder={`Masukkan ${label}`}
+          maxLength={50}
+          value={value}
+          onChange={(e) =>
+            onChange(type === 'number' ? e.target.value.replace(/\D/g, '') : e.target.value)
+          }
+        />
+      )}
+    </label>
   );
 }
