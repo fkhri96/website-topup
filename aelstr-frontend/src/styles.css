@@ -589,35 +589,137 @@ a:focus-visible {
   bottom: 90px; left: 50%;
   transform: translateX(-50%);
   z-index: 16;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  border: 1px solid #6b2434;
+  background: #2c1620;
+}
+/* Di HP, sisakan ruang di kanan untuk tombol chat */
+@media (max-width: 640px) {
+  .alert.floating {
+    left: 12px; right: 84px;
+    width: auto;
+    transform: none;
+  }
 }
 
-/* ---------- Pop-up pesanan ---------- */
-.modal-backdrop {
-  position: fixed; inset: 0;
-  z-index: 30;
-  display: grid; place-items: center;
-  background: rgba(0, 0, 0, 0.6);
+.invoice { font-family: var(--display); font-size: 18px; color: var(--red); margin: 4px 0 18px; }
+
+/* ---------- Pembayaran QRIS ---------- */
+.pay-dialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   padding: 20px;
-  animation: fadeIn 0.2s both;
-}
-.modal {
-  width: min(420px, 100%);
-  padding: 26px;
+  border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  animation: modalIn 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  color: var(--text);
 }
-.modal h2 { font-family: var(--display); font-size: 20px; margin: 0 0 14px; }
-.invoice { font-family: var(--display); font-size: 18px; color: var(--red); margin: 4px 0 18px; }
-.modal dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 22px; }
-.modal dt { color: var(--muted); }
-.modal dd { margin: 0; text-align: right; font-weight: 600; }
+.pay-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+.pay-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pay-head h2 { font-family: var(--display); font-size: 18px; margin: 0; }
+.pay-close {
+  width: 44px; height: 44px;
+  margin: -6px -8px -6px 0;
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 26px; line-height: 1;
+  cursor: pointer;
+}
+.pay-close:hover { background: var(--surface-2); color: var(--text); }
+.pay-close:active { background: var(--line); }
+
+.qris-pay { display: grid; gap: 16px; }
+
+/* Struk putih: QR paling mudah di-scan di atas putih, dan jadi satu-satunya bidang terang di halaman */
+.slip {
+  --slip-ink: #12151d;
+  --slip-muted: #565f70;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--slip-ink);
+  text-align: center;
+}
+.slip-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+.slip-mark { font-family: var(--display); font-size: 20px; font-weight: 800; }
+.slip-merchant { display: grid; text-align: right; line-height: 1.35; }
+.slip-merchant small { color: var(--slip-muted); font-size: 12px; }
+/* Ukuran ditulis di atribut style oleh pustaka QR, jadi perlu !important */
+.slip-qr {
+  display: block;
+  width: min(280px, 100%) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  margin: 4px auto 0;
+}
+.slip-total {
+  margin: 0;
+  padding: 0 20px 18px;
+  font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1.2;
+}
+.slip-stub {
+  position: relative;
+  display: grid; gap: 2px;
+  padding: 14px 20px 16px;
+  border-top: 2px dashed #b9c0cc;
+  font-size: 13px;
+  color: var(--slip-muted);
+}
+.slip-stub strong { font-family: var(--display); font-size: 15px; color: var(--slip-ink); }
+/* Lubang sobekan di kedua sisi struk */
+.slip-stub::before,
+.slip-stub::after {
+  content: '';
+  position: absolute; top: -11px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.slip-stub::before { left: -10px; }
+.slip-stub::after { right: -10px; }
+
+.qris-steps {
+  display: grid; gap: 8px;
+  margin: 0; padding-left: 20px;
+  font-size: 14px;
+}
+.qris-steps li::marker { color: var(--muted); font-weight: 700; }
+
+.qris-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qris-actions .btn {
+  display: grid; place-items: center;
+  min-height: 46px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.qris-actions .btn.solid { background: var(--red-deep); border-color: var(--red-deep); }
+.qris-actions .btn.solid:hover { background: #9c1c30; }
+.qris-actions .btn:active { transform: translateY(1px); }
+
+.order-pay {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.order-pay h2 { font-family: var(--display); font-size: 16px; margin: 0 0 12px; }
+.order-pay .qris-pay { max-width: 380px; margin: 0 auto; }
+
+@media (max-width: 350px) {
+  .qris-actions { grid-template-columns: 1fr; }
 }
 
 /* ---------- Responsif ---------- */

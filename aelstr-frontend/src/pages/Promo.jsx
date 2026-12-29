@@ -25,7 +25,7 @@ export default function Promo() {
       <div className="promo-cta card">
         <div>
           <h2 className="card-title">Mau top up sekarang?</h2>
-          <p className="muted small">Pilih game favoritmu dan dapatkan diamond dalam hitungan detik.</p>
+          <p className="muted small">Pilih game favoritmu, lalu bayar lewat QRIS.</p>
         </div>
         <Link to="/" className="btn solid">Lihat katalog</Link>
       </div>

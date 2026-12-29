@@ -1,8 +1,8 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { waLink } from '../data/contact.js';
 import { confirmBox, toastSuccess } from '../lib/alert.js';
 
-const WA_NUMBER = '6289529026711';
 const IG_USERNAME = 'ryalways';
 
 export default function Navbar() {
@@ -40,7 +40,7 @@ export default function Navbar() {
       <div className="topbar-right">
         <div className="social">
           <a
-            href={`https://wa.me/${WA_NUMBER}`}
+            href={waLink()}
             target="_blank"
             rel="noopener noreferrer"
             className="social-link wa"

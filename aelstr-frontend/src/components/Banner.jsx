@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const slides = [
   {
     title: 'Top up Diamond Mobile Legends',
-    text: 'Diamond masuk otomatis dalam hitungan detik.',
+    text: 'Pilih nominal, bayar lewat QRIS, diamond kami kirim.',
     tag: 'Event Resmi',
     image: '/banners/mlbb.jpg',
     fallback: 'linear-gradient(120deg, #1D2F7A 0%, #7A1B3D 100%)',
@@ -24,7 +24,7 @@ const slides = [
   },
 ];
 
-const PERKS = ['Proses otomatis', 'QRIS & e-wallet', 'CS lewat WhatsApp'];
+const PERKS = ['Tanpa wajib login', 'QRIS & e-wallet', 'CS lewat WhatsApp'];
 
 export default function Banner() {
   const [index, setIndex] = useState(0);

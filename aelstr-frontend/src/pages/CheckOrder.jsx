@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { api, rupiah } from '../api.js';
+import QrisPayment from '../components/QrisPayment.jsx';
+import { FIELD_LABELS } from '../data/fields.js';
 
 const STATUS_LABEL = {
   pending: { text: 'Menunggu pembayaran', tone: 'wait' },
@@ -8,7 +10,7 @@ const STATUS_LABEL = {
   failed: { text: 'Gagal', tone: 'bad' },
 };
 
-const PAYMENT_LABEL = { qris: 'QRIS', gopay: 'GoPay', dana: 'DANA' };
+const PAYMENT_LABEL = { qris: 'QRIS' };
 
 export default function CheckOrder() {
   const [invoice, setInvoice] = useState('');
@@ -84,14 +86,13 @@ export default function CheckOrder() {
             <dt>Item</dt>
             <dd>{order.product}</dd>
 
-            <dt>User ID</dt>
-            <dd>{order.player_id}</dd>
-
-            {order.zone_id && (
-              <>
-                <dt>Zone ID</dt>
-                <dd>{order.zone_id}</dd>
-              </>
+            {Object.entries(FIELD_LABELS).map(([field, label]) =>
+              order.account[field] ? (
+                <Fragment key={field}>
+                  <dt>{label}</dt>
+                  <dd>{order.account[field]}</dd>
+                </Fragment>
+              ) : null
             )}
 
             <dt>Total</dt>
@@ -108,6 +109,13 @@ export default function CheckOrder() {
               })}
             </dd>
           </dl>
+
+          {order.status === 'pending' && (
+            <section className="order-pay">
+              <h2>Belum bayar?</h2>
+              <QrisPayment order={order} />
+            </section>
+          )}
 
           <p className="muted small order-note">
             Ada masalah dengan pesananmu? Hubungi CS kami lewat WhatsApp dan sertakan kode invoice di atas.

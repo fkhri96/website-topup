@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { waLink } from '../data/contact.js';
 
-const WA_NUMBER = '6289529026711';
-const WA_LINK = `https://wa.me/${WA_NUMBER}`;
+const WA_LINK = waLink();
 
 const QUICK = ['Cara top up', 'Harga', 'Pembayaran', 'Cek transaksi', 'Promo', 'Hubungi CS'];
 
@@ -31,7 +31,7 @@ const RULES = [
   {
     keys: ['bayar', 'pembayaran', 'qris', 'gopay', 'dana', 'shopeepay', 'ewallet', 'transfer'],
     reply:
-      'Pembayaran lewat QRIS, GoPay, dan ShopeePay. Setelah klik "Beli sekarang", jendela pembayaran akan muncul dan kamu tinggal memilih metode yang diinginkan.',
+      'Pembayaran lewat QRIS, bisa dari aplikasi bank atau e-wallet seperti DANA, GoPay, dan ShopeePay. Setelah klik "Beli sekarang", QR dengan nominal yang sudah terisi akan muncul. Selesai bayar, kirim buktinya lewat WhatsApp.',
   },
   {
     keys: ['userid', 'id', 'zone', 'server', 'region', 'akun'],
@@ -59,7 +59,7 @@ const RULES = [
   {
     keys: ['cara', 'beli', 'order', 'pesan', 'topup', 'top', 'up', 'tutorial'],
     reply:
-      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi User ID (dan Zone ID untuk Mobile Legends).\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu selesaikan pembayaran.',
+      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi User ID (dan Zone ID untuk Mobile Legends).\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu bayar QRIS yang muncul.\n5. Kirim bukti bayar lewat WhatsApp.',
   },
 ];
 

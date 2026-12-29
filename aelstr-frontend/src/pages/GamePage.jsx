@@ -2,13 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
 import GameArt from '../components/GameArt.jsx';
-
-const FIELD_LABELS = {
-  player_id: 'User ID',
-  zone_id: 'Zone ID',
-  server: 'Server',
-  riot_id: 'Riot ID (Nama#Tag)',
-};
+import PayDialog from '../components/PayDialog.jsx';
+import { FIELD_LABELS, NUMERIC_FIELDS } from '../data/fields.js';
 
 export default function GamePage() {
   const { slug } = useParams();
@@ -18,7 +13,6 @@ export default function GamePage() {
   const [form, setForm] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState(null);
-  const [payState, setPayState] = useState('pending');
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -52,47 +46,24 @@ export default function GamePage() {
       return setFormError('Pilih nominal dulu.');
     }
     for (const f of fields) {
-      if (!form[f]) {
+      if (!form[f]?.trim()) {
         return setFormError(`${FIELD_LABELS[f] ?? f} wajib diisi.`);
       }
-    }
-    if (!window.snap) {
-      return setFormError('Sistem pembayaran belum siap. Refresh halaman lalu coba lagi.');
     }
 
     setSubmitting(true);
     try {
-      const created = await api.createOrder({
-        product_id: selected.id,
-        player_id: form.player_id,
-        zone_id: form.zone_id || null,
-      });
-
-      const { snap_token } = await api.createPayment(created.invoice_code);
-
-      window.snap.pay(snap_token, {
-        onSuccess: () => {
-          setPayState('paid');
-          setOrder(created);
-        },
-        onPending: () => {
-          setPayState('pending');
-          setOrder(created);
-        },
-        onError: () => {
-          setFormError('Pembayaran gagal. Silakan coba lagi.');
-        },
-        onClose: () => {
-          setFormError(
-            `Pembayaran belum selesai. Kode ${created.invoice_code} tetap bisa dicek di menu Cek Transaksi.`
-          );
-        },
-      });
+      setOrder(await api.createOrder(selected.id, form));
     } catch (e) {
       setFormError(e.message);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handlePayClose = () => {
+    setFormError(`Catat kode ${order.invoice_code}. QR-nya bisa dibuka lagi di menu Cek Transaksi.`);
+    setOrder(null);
   };
 
   return (
@@ -124,7 +95,7 @@ export default function GamePage() {
                 <label key={f} className="field">
                   <span>{FIELD_LABELS[f] ?? f}</span>
                   <input
-                    inputMode={f === 'riot_id' ? 'text' : 'numeric'}
+                    inputMode={NUMERIC_FIELDS.includes(f) ? 'numeric' : 'text'}
                     placeholder={f === 'zone_id' ? 'Contoh: 2234' : `Masukkan ${FIELD_LABELS[f] ?? f}`}
                     value={form[f] ?? ''}
                     onChange={(e) => setForm({ ...form, [f]: e.target.value })}
@@ -137,7 +108,7 @@ export default function GamePage() {
           <div className="card">
             <h2 className="card-title">Pembayaran</h2>
             <p className="muted small">
-              Pilih QRIS, GoPay, atau ShopeePay di jendela pembayaran yang muncul setelah klik "Beli sekarang".
+              Bayar dengan QRIS dari aplikasi bank atau e-wallet. QR dengan nominal yang sudah terisi muncul setelah klik "Beli sekarang".
             </p>
           </div>
         </aside>
@@ -187,31 +158,9 @@ export default function GamePage() {
         </button>
       </div>
 
-      {formError && <p className="alert floating">{formError}</p>}
+      {formError && <p className="alert floating" role="alert">{formError}</p>}
 
-      {order && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal">
-            <h2>{payState === 'paid' ? 'Pembayaran diterima' : 'Menunggu pembayaran'}</h2>
-            <p className="muted">Kode invoice</p>
-            <p className="invoice">{order.invoice_code}</p>
-            <dl>
-              <dt>Game</dt><dd>{order.game}</dd>
-              <dt>Item</dt><dd>{order.product}</dd>
-              <dt>Total</dt><dd>{rupiah(order.price)}</dd>
-            </dl>
-            <p className="muted small">
-              Status final akan diperbarui otomatis. Cek lagi lewat menu Cek Transaksi.
-            </p>
-            <div className="modal-actions">
-              <Link to="/transaksi" className="btn ghost" onClick={() => setOrder(null)}>
-                Cek transaksi
-              </Link>
-              <button className="btn solid" onClick={() => setOrder(null)}>Tutup</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {order && <PayDialog order={order} onClose={handlePayClose} />}
     </div>
   );
 }
