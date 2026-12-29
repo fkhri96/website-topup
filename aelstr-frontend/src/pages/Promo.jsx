@@ -7,9 +7,7 @@ export default function Promo() {
     <div className="page promo-page">
       <div className="promo-head">
         <h1>Promo</h1>
-        <p className="muted">
-          Salin kode promo lalu pakai saat memilih nominal. Promo otomatis langsung terpasang tanpa kode.
-        </p>
+        <p className="muted">Potongan harga dan bonus yang sedang berjalan di AelSTR.</p>
       </div>
 
       <div className="promo-grid">
@@ -19,7 +17,10 @@ export default function Promo() {
       </div>
 
       {PROMOS.length === 0 && (
-        <p className="muted">Belum ada promo saat ini. Cek lagi nanti ya.</p>
+        <div className="card promo-empty">
+          <h2>Belum ada promo saat ini</h2>
+          <p className="muted">Semua harga di katalog sudah harga akhir, tanpa kode tambahan.</p>
+        </div>
       )}
 
       <div className="promo-cta card">
@@ -62,7 +63,7 @@ function PromoCard({ promo }) {
           <small>{copied ? 'Tersalin!' : 'Salin'}</small>
         </button>
       ) : (
-        <span className="promo-auto">Otomatis, tidak perlu kode</span>
+        <span className="promo-auto">Tidak perlu kode</span>
       )}
     </article>
   );

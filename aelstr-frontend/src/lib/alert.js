@@ -27,9 +27,6 @@ const toastBase = {
 export const toastSuccess = (title, text = '') =>
   Swal.fire({ ...toastBase, icon: 'success', iconColor: '#25d366', title, text });
 
-export const toastError = (title, text = '') =>
-  Swal.fire({ ...toastBase, icon: 'error', iconColor: '#e5384f', title, text, timer: 4000 });
-
 export const toastInfo = (title, text = '') =>
   Swal.fire({ ...toastBase, icon: 'info', iconColor: '#a855f7', title, text });
 

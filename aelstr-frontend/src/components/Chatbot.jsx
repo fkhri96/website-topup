@@ -24,7 +24,7 @@ const RULES = [
   },
   {
     keys: ['promo', 'diskon', 'gratis'],
-    reply: 'Daftar promo terbaru ada di halaman Promo. Ada yang bisa langsung disalin dan dipakai.',
+    reply: 'Promo yang sedang berjalan ada di halaman Promo. Kalau kosong, berarti harga di katalog sudah harga akhir.',
     link: '/promo',
     linkLabel: 'Lihat Promo',
   },

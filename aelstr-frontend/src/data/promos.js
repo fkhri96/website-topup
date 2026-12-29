@@ -1,34 +1,18 @@
-// Atur promo di sini. Tambah, ubah, atau hapus item sesuai kebutuhan.
-// - code: kode yang bisa disalin pelanggan. Kosongkan ('') kalau promo otomatis.
+// Isi promo yang benar-benar berlaku di sini. Selama kosong, halaman Promo menampilkan "Belum ada promo".
+// Harga di katalog tidak ikut berubah, jadi sesuaikan juga harganya di tabel products.
+// - code: kode yang bisa disalin pelanggan untuk dikirim lewat WhatsApp. Kosongkan ('') kalau tanpa kode.
 // - until: teks bebas, misalnya '31 Desember 2026'. Kosongkan kalau tidak ada batas.
 // - tone: warna tag, pilihan: 'red', 'navy', 'gold'.
+//
+// Contoh:
+// {
+//   id: 'promo-1',
+//   title: 'Potongan Weekly Diamond Pass',
+//   desc: 'Harga Weekly Diamond Pass lebih murah selama akhir pekan.',
+//   tag: 'Akhir pekan',
+//   tone: 'red',
+//   code: '',
+//   until: '4 Januari 2027',
+// },
 
-export const PROMOS = [
-  {
-    id: 'promo-1',
-    title: 'Diskon Weekly Diamond Pass',
-    desc: 'Potongan harga untuk Weekly Diamond Pass Mobile Legends setiap hari.',
-    tag: 'Harian',
-    tone: 'red',
-    code: 'WDPMURAH',
-    until: 'wdp',
-  },
-  {
-    id: 'promo-2',
-    title: 'Bonus diamond Free Fire',
-    desc: 'Pembelian 355 Diamonds mendapat tambahan bonus 35 diamond.',
-    tag: 'Terbatas',
-    tone: 'gold',
-    code: 'ff',
-    until: '31 Desember 2026',
-  },
-  {
-    id: 'promo-3',
-    title: 'Gift voucher untuk teman',
-    desc: 'Kirim top up sebagai hadiah ke teman. Fitur ini sedang kami siapkan.',
-    tag: 'Segera hadir',
-    tone: 'navy',
-    code: '',
-    until: '',
-  },
-];
+export const PROMOS = [];

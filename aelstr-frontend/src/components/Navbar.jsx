@@ -12,7 +12,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     const yes = await confirmBox({
       title: 'Keluar dari akun?',
-      text: 'Kamu perlu masuk lagi untuk melihat riwayat.',
+      text: 'Kamu bisa masuk lagi kapan saja.',
       confirmText: 'Ya, keluar',
       cancelText: 'Batal',
     });
