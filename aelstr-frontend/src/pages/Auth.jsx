@@ -1,20 +1,12 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import NewPasswordFields from '../components/NewPasswordFields.jsx';
 import PasswordField from '../components/PasswordField.jsx';
+import TextField from '../components/TextField.jsx';
 import { toastSuccess, toastInfo } from '../lib/alert.js';
-
-function TextField({ label, ...inputProps }) {
-  const id = useId();
-
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} required {...inputProps} />
-    </div>
-  );
-}
+import { checkNewPassword } from '../lib/password.js';
 
 export default function Auth({ mode }) {
   const isLogin = mode === 'login';
@@ -34,25 +26,18 @@ export default function Auth({ mode }) {
 
   if (user) return <Navigate to={returnTo} replace />;
 
-  const update = (key) => (e) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
+  const update = (key) => (e) => set(key)(e.target.value);
 
   const goToVerify = (email) =>
     navigate(`/verifikasi?email=${encodeURIComponent(email)}`);
 
-  const confirmTouched = form.password_confirmation.length > 0;
-  const passwordsMatch = confirmTouched && form.password === form.password_confirmation;
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
 
-    if (!isLogin && form.password.length < 8) {
-      return setError('Password minimal 8 karakter.');
-    }
-    if (!isLogin && !passwordsMatch) {
-      return setError('Password dan ulangannya belum sama.');
-    }
+    const problem = isLogin ? '' : checkNewPassword(form.password, form.password_confirmation);
+    setError(problem);
+    if (problem) return;
 
     setBusy(true);
     try {
@@ -111,30 +96,26 @@ export default function Auth({ mode }) {
           autoComplete="email"
         />
 
-        <PasswordField
-          label="Password"
-          name="password"
-          value={form.password}
-          onChange={update('password')}
-          placeholder={isLogin ? 'Password kamu' : 'Minimal 8 karakter'}
-          autoComplete={isLogin ? 'current-password' : 'new-password'}
-          showMeter={!isLogin}
-        />
-
-        {!isLogin && (
+        {isLogin ? (
           <div>
             <PasswordField
-              label="Ulangi password"
-              name="password_confirmation"
-              value={form.password_confirmation}
-              onChange={update('password_confirmation')}
-              placeholder="Ketik ulang password"
-              autoComplete="new-password"
+              label="Password"
+              name="password"
+              value={form.password}
+              onChange={update('password')}
+              placeholder="Password kamu"
+              autoComplete="current-password"
             />
-            <small className={`match-text ${passwordsMatch ? 'ok' : 'bad'}`} aria-live="polite">
-              {confirmTouched && (passwordsMatch ? 'Password sudah sama' : 'Password belum sama')}
-            </small>
+            <Link to="/lupa-password" state={{ email: form.email }} className="link-btn">Lupa password?</Link>
           </div>
+        ) : (
+          <NewPasswordFields
+            label="Password"
+            password={form.password}
+            confirmation={form.password_confirmation}
+            onPassword={set('password')}
+            onConfirmation={set('password_confirmation')}
+          />
         )}
 
         <button className="btn solid auth-submit" type="submit" disabled={busy}>

@@ -10,6 +10,7 @@ const ERROR_MESSAGES = {
   email_exists: 'Email sudah terdaftar. Silakan masuk.',
   email_address_invalid: 'Alamat email tidak valid.',
   weak_password: 'Password terlalu lemah. Pakai minimal 8 karakter.',
+  same_password: 'Password baru harus berbeda dari yang lama.',
   otp_expired: 'Kode salah atau sudah kedaluwarsa. Minta kode baru.',
   over_email_send_rate_limit: 'Terlalu sering meminta kode. Tunggu sebentar lalu coba lagi.',
   over_request_rate_limit: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
@@ -19,7 +20,9 @@ function unwrap({ data, error }) {
   if (error) {
     const message = ERROR_MESSAGES[error.code];
     if (!message) console.error(error);
-    throw new Error(message ?? 'Terjadi kesalahan, coba lagi.');
+    throw Object.assign(new Error(message ?? 'Terjadi kesalahan, coba lagi.'), {
+      isRateLimited: error.code === 'over_email_send_rate_limit',
+    });
   }
   return data;
 }
@@ -74,6 +77,23 @@ export function AuthProvider({ children }) {
     return { message: 'Kalau email terdaftar, kode baru sudah dikirim.' };
   };
 
+  // Supabase membalas sukses juga untuk email yang tidak terdaftar, supaya tidak bisa ditebak
+  const requestReset = async (email) => {
+    unwrap(await getSupabase().auth.resetPasswordForEmail(email));
+  };
+
+  // Kode yang benar langsung membuat sesi login, yang dipakai untuk mengganti password
+  const verifyReset = async (email, code) => {
+    const { user: u } = unwrap(
+      await getSupabase().auth.verifyOtp({ email, token: code, type: 'recovery' })
+    );
+    return toUser(u);
+  };
+
+  const changePassword = async (password) => {
+    unwrap(await getSupabase().auth.updateUser({ password }));
+  };
+
   const login = async ({ email, password }) => {
     const res = await getSupabase().auth.signInWithPassword({ email, password });
 
@@ -97,7 +117,19 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, ready, isAdmin: Boolean(userId) && adminId === userId, register, verifyOtp, resendOtp, login, logout }}
+      value={{
+        user,
+        ready,
+        isAdmin: Boolean(userId) && adminId === userId,
+        register,
+        verifyOtp,
+        resendOtp,
+        requestReset,
+        verifyReset,
+        changePassword,
+        login,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

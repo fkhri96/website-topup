@@ -35,6 +35,10 @@
         "confirmation": {
           "subject": "Kode verifikasi AelSTR",
           "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Kode reset password AelSTR",
+          "content_path": "./supabase/templates/recovery.html"
         }
       }
     }

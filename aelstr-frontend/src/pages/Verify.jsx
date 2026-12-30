@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import OtpField, { OTP_LENGTH } from '../components/OtpField.jsx';
+import ResendButton from '../components/ResendButton.jsx';
 import { toastSuccess } from '../lib/alert.js';
-
-const RESEND_SECONDS = 60;
 
 export default function Verify() {
   const [params] = useSearchParams();
@@ -16,13 +16,6 @@ export default function Verify() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
-  const [cooldown, setCooldown] = useState(RESEND_SECONDS);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
 
   if (!email) {
     return (
@@ -39,7 +32,7 @@ export default function Verify() {
     setError('');
     setInfo('');
 
-    if (code.length !== 6) {
+    if (code.length !== OTP_LENGTH) {
       return setError('Kode OTP harus 6 digit.');
     }
 
@@ -61,9 +54,10 @@ export default function Verify() {
     try {
       const res = await resendOtp(email);
       setInfo(res.message);
-      setCooldown(RESEND_SECONDS);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   };
 
@@ -79,39 +73,16 @@ export default function Verify() {
       {info && <p className="alert ok" role="status">{info}</p>}
 
       <form className="auth-form" onSubmit={handleVerify}>
-        <div className="field">
-          <label htmlFor="otp">Kode OTP</label>
-          <div className="otp">
-            <input
-              id="otp"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              autoFocus
-            />
-            <div className="otp-slots" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, i) => (
-                <span key={i} className={i === Math.min(code.length, 5) ? 'active' : ''}>
-                  <b>{code[i]}</b>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+        <OtpField label="Kode OTP" value={code} onChange={setCode} />
 
-        <button className="btn solid auth-submit" type="submit" disabled={busy || code.length !== 6}>
+        <button className="btn solid auth-submit" type="submit" disabled={busy || code.length !== OTP_LENGTH}>
           {busy && <span className="spinner" aria-hidden="true" />}
           {busy ? 'Memverifikasi...' : 'Verifikasi'}
         </button>
       </form>
 
       <div className="auth-links">
-        <button type="button" className="link-btn" onClick={handleResend} disabled={cooldown > 0}>
-          {cooldown > 0 ? `Kirim ulang kode dalam ${cooldown} detik` : 'Kirim ulang kode'}
-        </button>
+        <ResendButton onResend={handleResend} />
         <Link to="/daftar">Ganti email</Link>
       </div>
     </AuthLayout>

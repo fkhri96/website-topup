@@ -37,7 +37,7 @@ Tabel dan data game:
 npx supabase db push --remote --include-seed
 ```
 
-Pengaturan login dan email OTP. Perubahannya ditampilkan dulu sebelum kamu setujui:
+Pengaturan login, email OTP, dan email reset password. Perubahannya ditampilkan dulu sebelum kamu setujui:
 
 ```powershell
 npx supabase config push
@@ -50,6 +50,8 @@ npm run dev --prefix aelstr-frontend
 ```
 
 Daftar dengan email sungguhan, masukkan OTP, lalu beli satu produk. Layar pembayaran dengan nominal yang sesuai harus muncul, lengkap dengan pilihan QRIS, GoPay, DANA, dan SeaBank.
+
+Keluar dari akun, lalu coba **Lupa password?** di halaman masuk. Emailnya harus berisi kode 6 digit. Kalau isinya tautan, `config push` belum dijalankan.
 
 ## Memproses pesanan
 

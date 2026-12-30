@@ -30,6 +30,7 @@ export default function PasswordField({
   onChange,
   placeholder,
   autoComplete,
+  autoFocus = false,
   showMeter = false,
 }) {
   const id = useId();
@@ -48,6 +49,7 @@ export default function PasswordField({
           onChange={onChange}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          autoFocus={autoFocus}
           required
         />
         <button
