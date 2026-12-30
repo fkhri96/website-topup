@@ -26,6 +26,8 @@
   transform: skewX(12deg);
   animation: artIn 0.5s var(--ease-out);
 }
+/* Gambar ramai memudar ke latar searah garis miringnya, bukan dipotong tegas */
+.auth-art.melt img { mask-image: linear-gradient(102deg, transparent 200px, #000 calc(200px + 34%)); }
 @keyframes artIn { from { opacity: 0; } }
 
 /* ---------- Form ---------- */
@@ -187,6 +189,8 @@
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%);
   }
   .auth-art img { left: 0; width: 100%; transform: none; }
+  .auth-art.melt { clip-path: none; }
+  .auth-art.melt img { mask-image: linear-gradient(to top, transparent, #000 60%); }
   .auth-panel { width: auto; padding: 16px 16px 48px; }
   .auth-box { max-width: 440px; margin: 0 auto; }
   .auth-box h1 { font-size: 26px; }

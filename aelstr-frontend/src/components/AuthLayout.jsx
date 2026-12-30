@@ -1,17 +1,17 @@
 import '../auth.css';
 
 const ART = {
-  login: { src: '/banners/mlbb.jpg', position: '62% 50%' },
-  register: { src: '/banners/freefire.jpg', position: '56% 50%' },
-  verify: { src: '/banners/genshin.jpg', position: '64% 50%' },
+  login: { src: '/banners/mlbb.jpg', position: '62% 8%' },
+  register: { src: '/banners/freefire.jpg', position: '100% 12%', melt: true },
+  verify: { src: '/banners/genshin.jpg', position: '46% 50%', melt: true },
 };
 
 export default function AuthLayout({ page, children }) {
-  const { src, position } = ART[page];
+  const { src, position, melt } = ART[page];
 
   return (
     <div className="auth">
-      <div className="auth-art">
+      <div className={melt ? 'auth-art melt' : 'auth-art'}>
         {/* key membuat gambar baru muncul perlahan saat pindah antara masuk dan daftar */}
         <img
           key={src}

@@ -185,6 +185,8 @@ main { flex: 1; }
   transition: opacity 0.6s;
 }
 .banner-media img.active { opacity: 1; }
+/* Gambar ramai memudar ke latar searah garis miringnya, bukan dipotong tegas */
+.banner-media img.melt { mask-image: linear-gradient(102deg, transparent 86px, #000 calc(86px + 34%)); }
 
 .banner-body {
   width: 46%;
@@ -212,6 +214,7 @@ main { flex: 1; }
   font-weight: 800;
   font-size: clamp(24px, 2.9vw, 34px);
   line-height: 1.2;
+  text-wrap: balance;
   margin: 0 0 12px;
 }
 .banner p {
@@ -829,6 +832,7 @@ main { flex: 1; }
     mask-image: linear-gradient(to top, transparent, #000 45%);
   }
   .banner-media img { left: 0; width: 100%; transform: none; }
+  .banner-media img.melt { mask-image: none; }
   .banner-body { width: 100%; padding: 176px 20px 10px; }
   .banner-perks { display: none; }
 
@@ -841,7 +845,8 @@ main { flex: 1; }
   .roster-card { flex: 1 0 calc(50% - 4px); height: 210px; }
   .roster-card:hover,
   .roster-card:focus-visible { flex-grow: 1; }
-  .roster-card .game-art { width: 290px; }
+  /* Lebihan 92px menutup kemiringan dan geseran gambar di poster yang lebar */
+  .roster-card .game-art { width: max(290px, calc(100% + 92px)); }
   .roster-card:nth-child(odd) .game-art { left: calc(50% + 22px); }
   .roster-info { padding: 0 2px 14px 14px; }
   .roster-card:nth-child(odd) .roster-info { padding-left: 58px; }

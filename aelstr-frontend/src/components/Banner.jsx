@@ -8,7 +8,7 @@ const SLIDES = [
     title: 'Top up Diamond Mobile Legends',
     text: 'Isi User ID dan Zone ID, lalu bayar lewat QRIS.',
     image: '/banners/mlbb.jpg',
-    position: '50% 40%',
+    position: '50% 10%',
   },
   {
     slug: 'free-fire',
@@ -16,7 +16,7 @@ const SLIDES = [
     title: 'Top up Diamond Free Fire',
     text: 'Cukup isi User ID, lalu bayar lewat QRIS.',
     image: '/banners/freefire.jpg',
-    position: '50% 40%',
+    position: '70% 15%',
   },
   {
     slug: 'genshin-impact',
@@ -25,6 +25,7 @@ const SLIDES = [
     text: 'Isi User ID dan server, lalu bayar lewat QRIS.',
     image: '/banners/genshin.jpg',
     position: '50% 50%',
+    melt: true,
   },
 ];
 
@@ -66,7 +67,7 @@ export default function Banner() {
             width="1400"
             height="788"
             fetchPriority={i === 0 ? 'high' : 'low'}
-            className={i === index ? 'active' : ''}
+            className={[i === index && 'active', s.melt && 'melt'].filter(Boolean).join(' ')}
             style={{ objectPosition: s.position }}
           />
         ))}
