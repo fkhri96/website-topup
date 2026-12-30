@@ -1,0 +1,67 @@
+/* =========================================================
+   Halaman kelola pesanan. Yang paling besar di kartu adalah
+   data akun, karena itu yang disalin saat mengirim top up.
+   ========================================================= */
+
+.admin-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 20px 24px;
+  margin-bottom: 32px;
+}
+.admin-bar .tabs { flex-wrap: wrap; }
+.admin-search { flex: 0 1 320px; }
+
+.admin-heading { overflow-wrap: anywhere; }
+.admin-heading:focus { outline: none; }
+.admin-empty { margin: 0; }
+
+.admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.admin-skeleton { height: 330px; }
+
+.admin-order { display: flex; flex-direction: column; gap: 18px; }
+.admin-order-head h3 { margin: 0; font-family: var(--display); font-size: 17px; line-height: 1.35; }
+.admin-order-head p { margin: 4px 0 0; color: #a3adc0; }
+.admin-order-head .status-badge { margin-top: 10px; }
+
+.admin-account { display: grid; gap: 12px; margin: 0; }
+.admin-account dt { color: #a3adc0; font-size: 14px; }
+.admin-account dd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+.admin-account strong { min-width: 0; font-size: 20px; overflow-wrap: anywhere; }
+.admin-copy { flex: none; min-width: 92px; padding: 8px 14px; }
+
+.admin-detail { gap: 6px 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.admin-detail dt { color: #a3adc0; }
+
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+.admin-actions .btn { flex: 1 0 auto; }
+
+.admin-notices summary {
+  display: flex; align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-notices summary::before {
+  content: '+';
+  width: 24px;
+  font-family: var(--display);
+}
+.admin-notices[open] summary::before { content: '-'; }
+.admin-notices summary::-webkit-details-marker { display: none; }
+.admin-notices summary:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.admin-notices summary:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.admin-notices ul { display: grid; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+.admin-notices li {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 4px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.admin-notices p { flex: 1 0 100%; margin: 0; overflow-wrap: anywhere; }

@@ -12,6 +12,18 @@ function unwrap({ data, error }) {
   return data;
 }
 
+// P0001 adalah pesan yang sengaja ditulis untuk pengguna di fungsi database
+function unwrapRpc(res) {
+  if (res.error?.code === 'P0001') throw new Error(res.error.message);
+  return unwrap(res);
+}
+
+// 42501: belum login, sesi habis, atau bukan admin
+function unwrapAdmin(res) {
+  if (res.error?.code === '42501') throw Object.assign(new Error('Akses admin ditolak.'), { isDenied: true });
+  return unwrapRpc(res);
+}
+
 export const api = {
   // "inner" menyembunyikan game tanpa nominal aktif; satu nominal termurah cukup untuk harga "Mulai"
   getGames: async () =>
@@ -42,9 +54,7 @@ export const api = {
     const res = await getSupabase()
       .rpc('create_order', { p_product_id: productId, p_account: account })
       .single();
-    // P0001 adalah pesan yang sengaja ditulis untuk pembeli di fungsi create_order
-    if (res.error?.code === 'P0001') throw new Error(res.error.message);
-    return unwrap(res);
+    return unwrapRpc(res);
   },
 
   getOrder: async (invoice) => {
@@ -54,6 +64,17 @@ export const api = {
     if (!order) throw new Error('Kode invoice tidak ditemukan. Periksa kembali kodenya.');
     return order;
   },
+
+  isAdmin: async () => unwrap(await getSupabase().rpc('is_admin')),
+
+  getAdminOrders: async (status, search) =>
+    unwrapAdmin(await getSupabase().rpc('admin_orders', { p_status: status, p_search: search })),
+
+  getAdminSummary: async () => unwrapAdmin(await getSupabase().rpc('admin_summary')),
+
+  // from adalah status yang sedang terlihat di layar, supaya perubahan yang baru terjadi tidak tertimpa
+  setOrderStatus: async (invoice, from, to) =>
+    unwrapAdmin(await getSupabase().rpc('admin_set_status', { p_invoice: invoice, p_from: from, p_to: to })),
 };
 
 export const rupiah = (n) => 'Rp' + Number(n).toLocaleString('id-ID');

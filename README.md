@@ -7,7 +7,7 @@ Website top up game dengan pembayaran langsung ke akun sendiri: QRIS, GoPay, DAN
 | Folder | Isi |
 |---|---|
 | `aelstr-frontend/` | Website (React dan Vite) |
-| `aelstr-frontend/src/pages/` | Halaman: beranda, game, cek transaksi, promo, login |
+| `aelstr-frontend/src/pages/` | Halaman: beranda, game, cek transaksi, promo, login, kelola pesanan |
 | `aelstr-frontend/src/components/` | Bagian yang dipakai di halaman, misalnya banner dan layar pembayaran |
 | `aelstr-frontend/src/data/` | Kontak dan daftar promo |
 | `aelstr-frontend/src/lib/` | Koneksi Supabase dan pembuat QRIS |

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Chatbot from './components/Chatbot.jsx';
@@ -9,12 +10,16 @@ import Promo from './pages/Promo.jsx';
 import Auth from './pages/Auth.jsx';
 import Verify from './pages/Verify.jsx';
 
+// Dimuat terpisah karena hanya dibuka pemilik toko
+const Admin = lazy(() => import('./pages/Admin.jsx'));
+
 // Halaman akun memenuhi satu layar, tanpa footer dan chatbot
 const ACCOUNT_PATHS = ['/masuk', '/daftar', '/verifikasi'];
 
 export default function App() {
   const { pathname } = useLocation();
   const isAccountPage = ACCOUNT_PATHS.includes(pathname);
+  const isPlain = isAccountPage || pathname === '/kelola';
 
   return (
     <div className="app">
@@ -28,10 +33,11 @@ export default function App() {
           <Route path="/masuk" element={<Auth mode="login" />} />
           <Route path="/daftar" element={<Auth mode="register" />} />
           <Route path="/verifikasi" element={<Verify />} />
+          <Route path="/kelola" element={<Suspense fallback={null}><Admin /></Suspense>} />
         </Routes>
       </main>
-      {!isAccountPage && <Footer />}
-      {!isAccountPage && <Chatbot />}
+      {!isPlain && <Footer />}
+      {!isPlain && <Chatbot />}
     </div>
   );
 }

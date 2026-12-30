@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { api } from '../api.js';
 import { getSupabase, isConfigured } from '../lib/supabase.js';
 
 const AuthContext = createContext(null);
@@ -29,6 +30,8 @@ const toUser = (u) =>
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(!isConfigured);
+  const [adminId, setAdminId] = useState(null);
+  const userId = user?.id;
 
   useEffect(() => {
     if (!isConfigured) return;
@@ -40,6 +43,14 @@ export function AuthProvider({ children }) {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Hanya untuk menampilkan menu Kelola. Izin sebenarnya diperiksa di database.
+  useEffect(() => {
+    if (!userId) return;
+    api.isAdmin()
+      .then((yes) => setAdminId(yes ? userId : null))
+      .catch(() => setAdminId(null));
+  }, [userId]);
 
   // Daftar hanya membuat akun dan mengirim OTP, belum login
   const register = async ({ name, email, password }) => {
@@ -86,7 +97,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, ready, register, verifyOtp, resendOtp, login, logout }}
+      value={{ user, ready, isAdmin: Boolean(userId) && adminId === userId, register, verifyOtp, resendOtp, login, logout }}
     >
       {children}
     </AuthContext.Provider>

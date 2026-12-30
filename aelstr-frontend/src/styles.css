@@ -948,7 +948,7 @@ main { flex: 1; }
   .topbar { flex-wrap: wrap; gap: 0 12px; padding: 8px 16px 0; }
   .topbar .social { display: none; }
   .brand-logo { height: 42px; }
-  .topnav { order: 3; width: 100%; gap: 22px; }
+  .topnav { order: 3; width: 100%; gap: clamp(14px, 5vw, 22px); }
   .page { padding: 16px 16px 48px; }
 
   .banner { min-height: 0; }

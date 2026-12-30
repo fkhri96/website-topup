@@ -53,9 +53,29 @@ Daftar dengan email sungguhan, masukkan OTP, lalu beli satu produk. Layar pembay
 
 ## Memproses pesanan
 
-Setiap pesanan punya total yang berbeda karena ditambah kode unik Rp1 sampai Rp200, jadi pembeli tidak perlu mengirim bukti bayar. Setelah [deteksi bayar otomatis](#deteksi-bayar-otomatis) dipasang, status berubah menjadi `paid` sendiri. Kamu tinggal mengirim top up, lalu mengubah statusnya menjadi `success` di dashboard Supabase > Table Editor > `orders`.
+Setiap pesanan punya total yang berbeda karena ditambah kode unik Rp1 sampai Rp200, jadi pembeli tidak perlu mengirim bukti bayar. Setelah [deteksi bayar otomatis](#deteksi-bayar-otomatis) dipasang, status berubah menjadi `paid` sendiri.
 
-Kalau deteksi belum dipasang atau sebuah pembayaran tidak terbaca, cari pesanan dengan `total` yang sama dengan uang yang masuk di DANA, GoPay, atau SeaBank (QRIS masuk ke DANA), lalu ubah statusnya menjadi `paid`.
+Pesanan diurus di halaman `/kelola` di website, bisa dari HP:
+
+| Tab | Yang dilakukan |
+|---|---|
+| Perlu dikirim | Salin User ID, kirim top up, lalu tekan **Sudah dikirim** |
+| Belum dibayar | Kalau pembayaran tidak terdeteksi, cocokkan totalnya dengan uang yang masuk di DANA, GoPay, atau SeaBank (QRIS masuk ke DANA), lalu tekan **Tandai dibayar** |
+| Selesai, Batal | Kembalikan pesanan kalau salah tekan |
+
+Daftarnya diperbarui sendiri setiap 15 detik. Uang yang masuk tapi tidak cocok dengan pesanan mana pun muncul di bagian bawah halaman.
+
+### Menjadikan akunmu admin
+
+Cukup sekali. Daftar dulu di website dan verifikasi emailnya, lalu jalankan ini di Supabase > SQL Editor dengan email akunmu:
+
+```sql
+select public.add_admin('email-kamu@gmail.com');
+```
+
+Muat ulang website, lalu menu **Kelola** muncul. Admin bisa menandai pesanan lunas, jadi pakai password yang kuat dan jangan dibagikan. Untuk mencabutnya, hapus barisnya di Table Editor > `admins`.
+
+### Arti status
 
 | Status | Arti |
 |---|---|

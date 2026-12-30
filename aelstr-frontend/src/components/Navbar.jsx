@@ -5,7 +5,7 @@ import { confirmBox, toastSuccess } from '../lib/alert.js';
 import Logo from './Logo.jsx';
 
 export default function Navbar({ showAccount }) {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -34,6 +34,7 @@ export default function Navbar({ showAccount }) {
         <NavLink to="/" end>Topup</NavLink>
         <NavLink to="/transaksi">Cek Transaksi</NavLink>
         <NavLink to="/promo">Promo</NavLink>
+        {isAdmin && <NavLink to="/kelola">Kelola</NavLink>}
       </nav>
 
       <div className="topbar-right">

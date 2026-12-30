@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
 import PasswordField from '../components/PasswordField.jsx';
@@ -19,6 +19,8 @@ function TextField({ label, ...inputProps }) {
 export default function Auth({ mode }) {
   const isLogin = mode === 'login';
   const navigate = useNavigate();
+  // Halaman yang meminta login, misalnya /kelola
+  const returnTo = useLocation().state?.from ?? '/';
   const { user, login, register } = useAuth();
 
   const [form, setForm] = useState({
@@ -30,7 +32,7 @@ export default function Auth({ mode }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={returnTo} replace />;
 
   const update = (key) => (e) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -57,7 +59,7 @@ export default function Auth({ mode }) {
       if (isLogin) {
         const u = await login({ email: form.email, password: form.password });
         toastSuccess('Login berhasil', `Selamat datang, ${u.name.split(' ')[0]}!`);
-        navigate('/', { replace: true });
+        navigate(returnTo, { replace: true });
       } else {
         const res = await register(form);
         toastSuccess('Akun dibuat', 'Kode OTP sudah dikirim ke email kamu.');
