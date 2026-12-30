@@ -8,6 +8,11 @@ export async function copyText(text, host) {
   }
 }
 
+/** Menyalin sebelum pindah ke aplikasi lain, jadi harus selesai saat itu juga. */
+export function copyNow(text, host) {
+  if (!copyWithSelection(text, host)) navigator.clipboard?.writeText(text).catch(() => {});
+}
+
 // Clipboard API hanya ada di HTTPS. host harus di dalam dialog, karena isi di luar dialog tidak bisa dipilih.
 function copyWithSelection(text, host) {
   const area = document.createElement('textarea');

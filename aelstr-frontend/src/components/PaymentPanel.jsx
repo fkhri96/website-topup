@@ -3,16 +3,20 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { rupiah } from '../api.js';
 import { waLink } from '../data/contact.js';
 import { PAYMENT_METHODS, QRIS } from '../data/payment.js';
+import { copyNow } from '../lib/copy.js';
+import { appLink } from '../lib/device.js';
 import { MERCHANT, qrisForAmount } from '../lib/qris.js';
 import { saveQrisImage } from '../lib/qrisImage.js';
 import CopyButton from './CopyButton.jsx';
 
-export default function PaymentPanel({ order }) {
+export default function PaymentPanel({ order, initialMethod = QRIS }) {
   const qrRef = useRef(null);
-  const [method, setMethod] = useState(QRIS);
+  const [method, setMethod] = useState(initialMethod);
+  const [appOpened, setAppOpened] = useState(false);
   const [saveError, setSaveError] = useState('');
   const total = rupiah(order.price);
   const isQris = method.id === QRIS.id;
+  const openLink = isQris ? null : appLink(method.app);
 
   const proofLink = waLink(
     `Halo AelSTR, saya sudah bayar pesanan ${order.invoice_code}.\n` +
@@ -21,7 +25,13 @@ export default function PaymentPanel({ order }) {
 
   const handleMethod = (next) => {
     setMethod(next);
+    setAppOpened(false);
     setSaveError('');
+  };
+
+  const handleOpenApp = (e) => {
+    copyNow(method.number, e.currentTarget.parentElement);
+    setAppOpened(true);
   };
 
   const handleSave = async () => {
@@ -107,7 +117,14 @@ export default function PaymentPanel({ order }) {
             </>
           ) : (
             <>
-              <li>{method.howTo}</li>
+              <li>
+                {openLink
+                  ? `Ketuk "Buka ${method.name}". Nomornya otomatis tersalin.`
+                  : `Buka aplikasi ${method.name} di HP. Di komputer lebih cepat pilih QRIS lalu scan, nominalnya terisi sendiri.`}
+              </li>
+              <li>
+                Di {method.name}, {method.menu}, lalu {openLink ? 'tempel' : 'masukkan'} nomornya. {method.note}
+              </li>
               <li>
                 Kirim tepat {total}
                 {method.holder && ` dan pastikan penerimanya ${method.holder}`}.
@@ -119,7 +136,17 @@ export default function PaymentPanel({ order }) {
 
         <div className="pay-actions">
           {saveError && <p className="alert" role="alert">{saveError}</p>}
-          <a className="btn solid" href={proofLink} target="_blank" rel="noopener noreferrer">
+          {openLink && (
+            <a className={`btn ${appOpened ? 'ghost' : 'solid'}`} href={openLink} onClick={handleOpenApp}>
+              Buka {method.name}
+            </a>
+          )}
+          <a
+            className={`btn ${openLink && !appOpened ? 'ghost' : 'solid'}`}
+            href={proofLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Kirim bukti bayar
           </a>
           {isQris && (

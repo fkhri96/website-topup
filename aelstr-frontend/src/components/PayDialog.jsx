@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import PaymentPanel from './PaymentPanel.jsx';
 
-export default function PayDialog({ order, onClose }) {
+export default function PayDialog({ order, method, onClose }) {
   const ref = useRef(null);
 
   // showModal menangani tombol Escape dan menahan fokus di dalam dialog
@@ -17,7 +17,7 @@ export default function PayDialog({ order, onClose }) {
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      <PaymentPanel order={order} />
+      <PaymentPanel order={order} initialMethod={method} />
     </dialog>
   );
 }

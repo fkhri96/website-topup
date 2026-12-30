@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
 import GameArt from '../components/GameArt.jsx';
+import MethodPicker from '../components/MethodPicker.jsx';
 import PayDialog from '../components/PayDialog.jsx';
 import ProductSection from '../components/ProductSection.jsx';
-import { PAYMENT_METHODS } from '../data/payment.js';
+import { QRIS } from '../data/payment.js';
 
 // Di atas jumlah ini, kelompok nominal ditampilkan satu per satu lewat tombol
 const MAX_OPEN_SECTIONS = 3;
@@ -15,6 +16,7 @@ export default function GamePage() {
   const [loadError, setLoadError] = useState('');
   const [section, setSection] = useState('');
   const [selected, setSelected] = useState(null);
+  const [method, setMethod] = useState(QRIS);
   const [form, setForm] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState(null);
@@ -118,7 +120,7 @@ export default function GamePage() {
         <div className="game-hero-text">
           <h1>{game.name}</h1>
           <p>{game.publisher}</p>
-          <p className="game-hero-how">Isi {fieldNames}, pilih nominal, lalu bayar.</p>
+          <p className="game-hero-how">Isi {fieldNames}, pilih nominal dan pembayaran, lalu bayar.</p>
         </div>
       </header>
 
@@ -172,6 +174,11 @@ export default function GamePage() {
               />
             ))}
           </section>
+
+          <section className="card">
+            <h2 className="step-title"><span>3</span> Pilih pembayaran</h2>
+            <MethodPicker price={selected?.price} selectedId={method.id} onSelect={setMethod} />
+          </section>
         </div>
 
         {/* Di desktop berupa ringkasan di samping, di HP menjadi bar beli di bawah layar */}
@@ -188,6 +195,10 @@ export default function GamePage() {
                 <dd className={form[f.name] ? '' : 'empty'}>{form[f.name] || 'Belum diisi'}</dd>
               </div>
             ))}
+            <div>
+              <dt>Pembayaran</dt>
+              <dd>{method.name}</dd>
+            </div>
           </dl>
 
           {formError.text && <p className="alert" role="alert">{formError.text}</p>}
@@ -209,23 +220,13 @@ export default function GamePage() {
               onClick={handleBuy}
               disabled={submitting || !selected}
             >
-              {submitting ? 'Memproses...' : 'Beli sekarang'}
+              {submitting ? 'Memproses...' : 'Bayar sekarang'}
             </button>
-          </div>
-          <div className="checkout-methods">
-            <p>Pilih cara bayar di langkah berikutnya</p>
-            <ul>
-              {PAYMENT_METHODS.map((m) => (
-                <li key={m.id}>
-                  <img src={m.logo} alt={m.name} width="56" height="22" />
-                </li>
-              ))}
-            </ul>
           </div>
         </aside>
       </div>
 
-      {order && <PayDialog order={order} onClose={handlePayClose} />}
+      {order && <PayDialog order={order} method={method} onClose={handlePayClose} />}
     </div>
   );
 }

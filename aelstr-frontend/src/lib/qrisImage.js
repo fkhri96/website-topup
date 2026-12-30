@@ -1,5 +1,6 @@
 import { rupiah } from '../api.js';
 import { QRIS } from '../data/payment.js';
+import { isAppleTouch } from './device.js';
 import { MERCHANT } from './qris.js';
 
 const WIDTH = 900;
@@ -95,11 +96,6 @@ function drawCorners(ctx) {
   ctx.lineTo(far - length, bottom);
   ctx.stroke();
 }
-
-// iPad terbaca sebagai Mac, bedanya iPad punya layar sentuh
-const isAppleTouch = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
 async function shareFile(file) {
   try {

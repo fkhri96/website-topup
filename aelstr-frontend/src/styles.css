@@ -620,6 +620,14 @@ main { flex: 1; }
   clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%);
 }
 
+.method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px; }
+.method { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; min-height: 86px; padding: 12px 16px 12px 12px; }
+.method-logo { display: grid; place-items: center; flex: none; width: 96px; height: 50px; padding: 0 10px; border-radius: 6px; background: #fff; }
+.method-logo img { width: 100%; height: 28px; object-fit: contain; }
+/* Rata bawah supaya tidak tertimpa sudut centang */
+.method-text { display: grid; align-self: end; text-align: right; line-height: 1.4; }
+.method-text strong { font-size: 16px; }
+
 /* ---------- Ringkasan pesanan ---------- */
 /* Bergaris sobekan seperti struk QRIS yang muncul sesudahnya */
 .checkout {
@@ -656,16 +664,6 @@ main { flex: 1; }
 .checkout-total { display: grid; gap: 2px; margin: 0 0 16px; }
 .checkout-total strong { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1.25; }
 .buy-btn { width: 100%; min-height: 50px; font-size: 16px; }
-.checkout-methods { margin-top: 18px; }
-.checkout-methods p { margin: 0 0 10px; color: #a3adc0; font-size: 14px; }
-.checkout-methods ul {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
-  margin: 0; padding: 0;
-  list-style: none;
-}
-.checkout-methods li { display: grid; place-items: center; height: 38px; padding: 0 6px; border-radius: 6px; background: #fff; }
-.checkout-methods img { width: 100%; height: 22px; object-fit: contain; }
-
 .alert {
   margin: 0 0 16px;
   padding: 12px 16px;
@@ -988,7 +986,6 @@ main { flex: 1; }
   }
   .checkout h2,
   .checkout-list,
-  .checkout-methods,
   .checkout-pay::before,
   .checkout-pay::after { display: none; }
   .checkout-pay {

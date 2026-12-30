@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { rupiah } from '../api.js';
 import { splitProductName } from '../lib/productName.js';
+import SelectedCheck from './SelectedCheck.jsx';
 
 const VISIBLE = 12;
 
@@ -43,11 +44,7 @@ function ProductCard({ product, selected, onSelect }) {
       </span>
       {bonus && <small>{bonus}</small>}
       <span className="price">{rupiah(product.price)}</span>
-      {selected && (
-        <svg className="product-check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.5">
-          <path d="m5 12.5 4.5 4.5L19 7.5" />
-        </svg>
-      )}
+      {selected && <SelectedCheck />}
     </button>
   );
 }
