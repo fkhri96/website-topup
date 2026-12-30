@@ -9,9 +9,14 @@ const QUICK = ['Cara top up', 'Harga', 'Pembayaran', 'Cek transaksi', 'Promo', '
 
 // Aturan dicek berurutan, yang pertama cocok akan dipakai
 const RULES = [
+  // Paling atas, supaya "sudah bayar tapi belum masuk" tidak dijawab dengan cara bayar
   {
-    keys: ['halo', 'hai', 'hi', 'hello', 'pagi', 'siang', 'sore', 'malam'],
-    reply: 'Halo! Aku asisten AelSTR. Mau tanya apa hari ini?',
+    keys: ['gagal', 'error', 'belum', 'lama', 'hilang', 'salah'],
+    reply:
+      'Simpan kode invoice (AEL-...) dan cek statusnya di Cek Transaksi. Kalau setelah beberapa saat pesananmu belum masuk, hubungi CS kami dengan menyertakan kode invoice.',
+    link: '/transaksi',
+    linkLabel: 'Cek Transaksi',
+    wa: true,
   },
   {
     keys: ['makasih', 'terima', 'thanks', 'thx'],
@@ -40,14 +45,6 @@ const RULES = [
       'User ID biasanya ada di profil game kamu. Untuk Mobile Legends, Zone ID adalah angka di dalam kurung setelah User ID. Kalau ada pilihan server, pilih server tempat akunmu berada.',
   },
   {
-    keys: ['gagal', 'error', 'belum', 'masuk', 'lama', 'hilang', 'salah'],
-    reply:
-      'Simpan kode invoice (AEL-...) dan cek statusnya di Cek Transaksi. Kalau setelah beberapa saat pesananmu belum masuk, hubungi CS kami dengan menyertakan kode invoice.',
-    link: '/transaksi',
-    linkLabel: 'Cek Transaksi',
-    wa: true,
-  },
-  {
     keys: ['cs', 'kontak', 'admin', 'wa', 'whatsapp', 'hubungi', 'instagram', 'ig', 'bantuan'],
     reply: 'Tim CS kami siap membantu lewat WhatsApp.',
     wa: true,
@@ -68,6 +65,11 @@ const RULES = [
     keys: ['cara', 'beli', 'order', 'pesan', 'topup', 'top', 'up', 'tutorial'],
     reply:
       'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Pilih pembayaran, lalu klik "Bayar sekarang".\n5. Bayar sesuai totalnya. Statusnya berubah sendiri setelah pembayaranmu masuk.',
+  },
+  // Paling bawah, supaya "pagi, harga berapa?" dijawab soal harganya
+  {
+    keys: ['halo', 'hai', 'hi', 'hello', 'pagi', 'siang', 'sore', 'malam'],
+    reply: 'Halo! Aku asisten AelSTR. Mau tanya apa hari ini?',
   },
 ];
 
@@ -122,7 +124,12 @@ export default function Chatbot() {
       )}
 
       {open && (
-        <section className="bot-panel" role="dialog" aria-label="Chat AelSTR">
+        <section
+          className="bot-panel"
+          role="dialog"
+          aria-label="Chat AelSTR"
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+        >
           <header className="bot-head">
             <img src={mark} alt="" className="bot-avatar" width="40" height="40" />
             <div className="bot-title">

@@ -10,8 +10,8 @@
   },
 
   "auth": {
-    // Ganti dengan alamat website saat sudah online
-    "site_url": "http://localhost:5173",
+    // Alamat website yang sudah online
+    "site_url": "https://aelstr.aelll.workers.dev",
     "minimum_password_length": 8,
     "rate_limit": {
       "email_sent": 100

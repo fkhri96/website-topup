@@ -36,13 +36,20 @@ export default function GamePage() {
     setFormError({ field: '', text: '' });
     setUnpaidInvoice('');
 
+    let active = true;
     api.getGame(slug)
       .then((g) => {
+        if (!active) return;
         setGame(g);
         setSelected(g.products[0] ?? null);
         setSection(g.products[0]?.section ?? '');
       })
-      .catch((e) => setLoadError(e.message));
+      .catch((e) => {
+        if (active) setLoadError(e.message);
+      });
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   const sections = useMemo(() => {
