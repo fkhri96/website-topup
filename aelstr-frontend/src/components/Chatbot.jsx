@@ -32,7 +32,7 @@ const RULES = [
   {
     keys: ['bayar', 'pembayaran', 'qris', 'gopay', 'dana', 'seabank', 'shopeepay', 'ewallet', 'transfer'],
     reply:
-      'Bisa lewat QRIS dari aplikasi bank atau e-wallet apa saja, atau transfer ke GoPay, DANA, dan SeaBank. Pilih cara bayarnya di halaman game. Di HP, aplikasi GoPay, DANA, atau SeaBank bisa langsung dibuka dari layar pembayaran. Selesai bayar, kirim buktinya lewat WhatsApp.',
+      'Bisa lewat QRIS dari aplikasi bank atau e-wallet apa saja, atau transfer ke GoPay, DANA, dan SeaBank. Pilih cara bayarnya di halaman game. Di HP, aplikasi GoPay, DANA, atau SeaBank bisa langsung dibuka dari layar pembayaran. Bayar sesuai total sampai angka terakhir, lalu statusnya berubah sendiri. Tidak perlu kirim bukti bayar.',
   },
   {
     keys: ['userid', 'id', 'zone', 'server', 'region', 'akun'],
@@ -67,7 +67,7 @@ const RULES = [
   {
     keys: ['cara', 'beli', 'order', 'pesan', 'topup', 'top', 'up', 'tutorial'],
     reply:
-      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Pilih pembayaran, lalu klik "Bayar sekarang".\n5. Selesaikan pembayarannya.\n6. Kirim bukti bayar lewat WhatsApp.',
+      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Pilih pembayaran, lalu klik "Bayar sekarang".\n5. Bayar sesuai totalnya. Statusnya berubah sendiri setelah pembayaranmu masuk.',
   },
 ];
 

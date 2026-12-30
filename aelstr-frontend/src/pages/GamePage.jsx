@@ -6,6 +6,7 @@ import MethodPicker from '../components/MethodPicker.jsx';
 import PayDialog from '../components/PayDialog.jsx';
 import ProductSection from '../components/ProductSection.jsx';
 import { QRIS } from '../data/payment.js';
+import { useOrderPolling } from '../lib/useOrderPolling.js';
 
 // Di atas jumlah ini, kelompok nominal ditampilkan satu per satu lewat tombol
 const MAX_OPEN_SECTIONS = 3;
@@ -23,6 +24,8 @@ export default function GamePage() {
   const [formError, setFormError] = useState({ field: '', text: '' });
   const [unpaidInvoice, setUnpaidInvoice] = useState('');
   const fieldsRef = useRef(null);
+
+  useOrderPolling(order, setOrder);
 
   useEffect(() => {
     setGame(null);
@@ -103,7 +106,7 @@ export default function GamePage() {
   };
 
   const handlePayClose = () => {
-    setUnpaidInvoice(order.invoice_code);
+    if (order.status === 'pending') setUnpaidInvoice(order.invoice_code);
     setOrder(null);
   };
 
@@ -178,6 +181,9 @@ export default function GamePage() {
           <section className="card">
             <h2 className="step-title"><span>3</span> Pilih pembayaran</h2>
             <MethodPicker price={selected?.price} selectedId={method.id} onSelect={setMethod} />
+            <p className="method-note">
+              Total bayar ditambah kode unik Rp1 sampai Rp200 supaya pembayaranmu bisa dikenali.
+            </p>
           </section>
         </div>
 

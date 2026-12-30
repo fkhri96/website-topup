@@ -625,6 +625,7 @@ main { flex: 1; }
 .method-logo { display: grid; place-items: center; flex: none; width: 96px; height: 50px; padding: 0 10px; border-radius: 6px; background: #fff; }
 .method-logo img { width: 100%; height: 28px; object-fit: contain; }
 /* Rata bawah supaya tidak tertimpa sudut centang */
+.method-note { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
 .method-text { display: grid; align-self: end; text-align: right; line-height: 1.4; }
 .method-text strong { font-size: 16px; }
 
@@ -815,6 +816,8 @@ main { flex: 1; }
 .slip-total:has(button) strong { font-size: 22px; }
 .slip-total button { flex: 1 0 88px; color: var(--slip-ink); font-size: 14px; }
 
+.slip-note { display: block; flex: 1 0 100%; font-size: 14px; text-wrap: balance; }
+
 .slip-stub {
   position: relative;
   display: grid; gap: 2px;
@@ -856,9 +859,16 @@ main { flex: 1; }
   clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
-.pay-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+/* Area sentuh 44px tanpa menambah jarak baris */
+.pay-steps a {
+  display: inline-block;
+  margin: -12px 0; padding: 12px 0;
+  color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+
+.pay-actions { display: grid; gap: 10px; }
 .pay-actions .btn { min-height: 48px; padding: 8px 12px; text-align: center; }
-.pay-actions .alert { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+.pay-actions .alert { margin: 0; }
 /* Di layar sempit tombol menempel di bawah, jadi tidak perlu menggulir dulu untuk mencarinya */
 .pay-dialog .pay-actions {
   position: sticky; bottom: -20px;
@@ -881,12 +891,21 @@ main { flex: 1; }
   .pay-steps { gap: 18px; padding-top: 14px; font-size: 16px; }
   .pay-layout .pay-actions {
     position: static;
-    grid-auto-flow: row;
     align-self: end;
     margin: 0; padding: 0; border: 0; box-shadow: none;
   }
-  .pay-actions .alert { grid-row: auto; }
 }
+
+/* Tampil menggantikan QR begitu pembayaran terdeteksi */
+.pay-done { display: grid; gap: 18px; }
+.pay-done .slip-body { display: grid; justify-items: center; gap: 6px; padding: 32px 20px 26px; color: var(--slip-muted); }
+.pay-done .slip-body svg { color: #14804a; }
+.pay-done .slip-body strong { font-family: var(--display); font-size: 22px; line-height: 1.25; color: var(--slip-ink); }
+.pay-done .slip-body p { max-width: 32ch; margin: 0; }
+.pay-done .btn { min-height: 48px; }
+
+.pay-expired { display: grid; gap: 16px; justify-items: start; }
+.pay-expired p { margin: 0; }
 
 .order-pay {
   margin-top: 18px;

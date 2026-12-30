@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { rupiah } from '../api.js';
 import { waLink } from '../data/contact.js';
+import { isExpired } from '../data/orderStatus.js';
 import { PAYMENT_METHODS, QRIS } from '../data/payment.js';
 import { copyNow } from '../lib/copy.js';
 import { appLink } from '../lib/device.js';
@@ -12,27 +13,20 @@ import CopyButton from './CopyButton.jsx';
 export default function PaymentPanel({ order, initialMethod = QRIS }) {
   const qrRef = useRef(null);
   const [method, setMethod] = useState(initialMethod);
-  const [appOpened, setAppOpened] = useState(false);
   const [saveError, setSaveError] = useState('');
   const total = rupiah(order.price);
   const isQris = method.id === QRIS.id;
   const openLink = isQris ? null : appLink(method.app);
-
-  const proofLink = waLink(
-    `Halo AelSTR, saya sudah bayar pesanan ${order.invoice_code}.\n` +
-      `Item: ${order.game}, ${order.product}\nTotal: ${total}\nBayar lewat: ${method.name}\nIni bukti bayarnya:`
+  const helpLink = waLink(
+    `Halo AelSTR, saya sudah bayar pesanan ${order.invoice_code} sebesar ${total} lewat ${method.name}, tapi statusnya belum berubah.`
   );
 
   const handleMethod = (next) => {
     setMethod(next);
-    setAppOpened(false);
     setSaveError('');
   };
 
-  const handleOpenApp = (e) => {
-    copyNow(method.number, e.currentTarget.parentElement);
-    setAppOpened(true);
-  };
+  const handleOpenApp = (e) => copyNow(method.number, e.currentTarget.parentElement);
 
   const handleSave = async () => {
     setSaveError('');
@@ -43,6 +37,18 @@ export default function PaymentPanel({ order, initialMethod = QRIS }) {
       setSaveError('Gambar gagal disimpan. Ambil screenshot QR ini sebagai gantinya.');
     }
   };
+
+  if (isExpired(order)) {
+    return (
+      <div className="pay-expired">
+        <p>
+          Batas bayar pesanan ini sudah lewat. Buat pesanan baru supaya totalnya sesuai. Kalau sudah telanjur bayar, hubungi
+          CS.
+        </p>
+        <a className="btn ghost" href={helpLink} target="_blank" rel="noopener noreferrer">Tanya CS di WhatsApp</a>
+      </div>
+    );
+  }
 
   return (
     <div className="pay-panel">
@@ -101,6 +107,16 @@ export default function PaymentPanel({ order, initialMethod = QRIS }) {
                 label={<>Salin<span className="sr-only"> nominal</span></>}
               />
             )}
+            <small className="slip-note">
+              {order.unique_code > 0 && `Termasuk kode unik ${rupiah(order.unique_code)}. `}
+              Bayar sebelum{' '}
+              {new Date(order.expires_at).toLocaleString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}.
+            </small>
           </div>
 
           <div className="slip-stub">
@@ -126,35 +142,29 @@ export default function PaymentPanel({ order, initialMethod = QRIS }) {
                 Di {method.name}, {method.menu}, lalu {openLink ? 'tempel' : 'masukkan'} nomornya. {method.note}
               </li>
               <li>
-                Kirim tepat {total}
+                Kirim tepat {total}, jangan dibulatkan
                 {method.holder && ` dan pastikan penerimanya ${method.holder}`}.
               </li>
             </>
           )}
-          <li>Kirim bukti bayar lewat WhatsApp supaya pesananmu kami proses.</li>
+          <li>
+            <span>
+              Selesai bayar, status di sini berubah sendiri. Belum berubah setelah 5 menit?{' '}
+              <a href={helpLink} target="_blank" rel="noopener noreferrer">Tanya CS</a>
+            </span>
+          </li>
         </ol>
 
-        <div className="pay-actions">
-          {saveError && <p className="alert" role="alert">{saveError}</p>}
-          {openLink && (
-            <a className={`btn ${appOpened ? 'ghost' : 'solid'}`} href={openLink} onClick={handleOpenApp}>
-              Buka {method.name}
-            </a>
-          )}
-          <a
-            className={`btn ${openLink && !appOpened ? 'ghost' : 'solid'}`}
-            href={proofLink}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Kirim bukti bayar
-          </a>
-          {isQris && (
-            <button type="button" className="btn ghost" onClick={handleSave}>
-              Simpan QR
-            </button>
-          )}
-        </div>
+        {(isQris || openLink) && (
+          <div className="pay-actions">
+            {saveError && <p className="alert" role="alert">{saveError}</p>}
+            {isQris ? (
+              <button type="button" className="btn solid" onClick={handleSave}>Simpan QR</button>
+            ) : (
+              <a className="btn solid" href={openLink} onClick={handleOpenApp}>Buka {method.name}</a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

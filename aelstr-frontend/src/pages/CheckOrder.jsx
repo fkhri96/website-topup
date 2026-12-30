@@ -3,29 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
 import PaymentPanel from '../components/PaymentPanel.jsx';
 import { waLink } from '../data/contact.js';
-
-const STATUS = {
-  pending: {
-    text: 'Menunggu pembayaran',
-    tone: 'wait',
-    meaning: 'Pembayaranmu belum kami terima. Kamu masih bisa membayar dari halaman ini.',
-  },
-  paid: {
-    text: 'Sudah dibayar',
-    tone: 'info',
-    meaning: 'Pembayaran sudah kami terima dan pesananmu sedang diproses.',
-  },
-  success: {
-    text: 'Berhasil',
-    tone: 'ok',
-    meaning: 'Item sudah masuk ke akunmu, atau kode voucher sudah dikirim.',
-  },
-  failed: {
-    text: 'Gagal',
-    tone: 'bad',
-    meaning: 'Pesanan tidak bisa diproses. Hubungi CS dan sertakan kode invoice.',
-  },
-};
+import { ORDER_STATUS, statusOf } from '../data/orderStatus.js';
+import { useOrderPolling } from '../lib/useOrderPolling.js';
 
 export default function CheckOrder() {
   const { state } = useLocation();
@@ -33,6 +12,8 @@ export default function CheckOrder() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(Boolean(state?.invoice));
   const [error, setError] = useState('');
+
+  useOrderPolling(order, setOrder);
 
   const fetchOrder = useCallback((code) => {
     api.getOrder(code)
@@ -60,7 +41,7 @@ export default function CheckOrder() {
     fetchOrder(code);
   };
 
-  const status = order ? STATUS[order.status] ?? { text: order.status, tone: 'info' } : null;
+  const status = order ? statusOf(order) : null;
 
   return (
     <div className="page">
@@ -98,7 +79,7 @@ export default function CheckOrder() {
                   <p className="muted small">Kode invoice</p>
                   <p className="invoice">{order.invoice_code}</p>
                 </div>
-                <span className={`status-badge ${status.tone}`}>{status.text}</span>
+                <span className={`status-badge ${status.tone}`} role="status">{status.text}</span>
               </div>
 
               <dl className="order-detail">
@@ -140,7 +121,7 @@ export default function CheckOrder() {
         <aside className="status-guide">
           <h2>Arti status pesanan</h2>
           <dl>
-            {Object.entries(STATUS).map(([key, { text, tone, meaning }]) => (
+            {Object.entries(ORDER_STATUS).map(([key, { text, tone, meaning }]) => (
               <div key={key}>
                 <dt><span className={`status-badge ${tone}`}>{text}</span></dt>
                 <dd>{meaning}</dd>

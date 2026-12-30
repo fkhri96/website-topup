@@ -53,11 +53,9 @@ Daftar dengan email sungguhan, masukkan OTP, lalu beli satu produk. Layar pembay
 
 ## Memproses pesanan
 
-Akun milik sendiri tidak memberi tahu website saat uang masuk, jadi status pesanan diubah manual.
+Setiap pesanan punya total yang berbeda karena ditambah kode unik Rp1 sampai Rp200, jadi pembeli tidak perlu mengirim bukti bayar. Setelah [deteksi bayar otomatis](#deteksi-bayar-otomatis) dipasang, status berubah menjadi `paid` sendiri. Kamu tinggal mengirim top up, lalu mengubah statusnya menjadi `success` di dashboard Supabase > Table Editor > `orders`.
 
-1. Pembeli membayar, lalu mengirim bukti dan kode invoice lewat WhatsApp.
-2. Pesan WhatsApp-nya menyebut cara bayar yang dipakai. Cek di aplikasi itu (QRIS masuk ke DANA) apakah uangnya benar-benar masuk dan nominalnya sama. Jangan hanya melihat gambar bukti bayar, karena gambar bisa dipalsukan.
-3. Buka dashboard Supabase > Table Editor > `orders`, cari kode invoicenya, lalu ubah `status`:
+Kalau deteksi belum dipasang atau sebuah pembayaran tidak terbaca, cari pesanan dengan `total` yang sama dengan uang yang masuk di DANA, GoPay, atau SeaBank (QRIS masuk ke DANA), lalu ubah statusnya menjadi `paid`.
 
 | Status | Arti |
 |---|---|
@@ -67,6 +65,62 @@ Akun milik sendiri tidak memberi tahu website saat uang masuk, jadi status pesan
 | `failed` | Dibatalkan |
 
 Pembeli bisa melihat status terbaru di halaman Cek Transaksi.
+
+## Deteksi bayar otomatis
+
+Pengganti payment gateway tanpa biaya: HP Android yang menerima notifikasi DANA, GoPay, dan SeaBank meneruskannya ke Supabase. Supabase mencari pesanan dengan total yang persis sama, lalu menandainya lunas. HP itu harus menyala dan terhubung ke internet. iPhone tidak bisa dipakai karena aplikasi lain tidak boleh membaca notifikasi.
+
+1. Kirim perubahan database:
+
+   ```powershell
+   npx supabase db push --remote
+   ```
+
+2. Buat API key. Di dashboard Supabase buka SQL Editor, jalankan perintah ini, lalu salin hasilnya (diawali `aelstr_`). Kuncinya hanya terlihat sekali. Kalau hilang atau bocor, jalankan lagi dan kunci lama langsung mati. Jangan taruh kunci ini di kode website, karena siapa pun yang memegangnya bisa menandai pesanan lunas.
+
+   ```sql
+   select public.create_payment_key();
+   ```
+
+3. Pasang [MacroDroid](https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid) di HP. Versi gratisnya cukup. Izinkan akses notifikasi, lalu matikan penghemat baterai untuk aplikasi itu.
+4. Buat satu macro:
+
+   | Bagian | Isi |
+   |---|---|
+   | Trigger | Notification > Notification Received, pilih hanya DANA, GoPay, dan SeaBank, teks apa saja |
+   | Action 1 | HTTP Request, metode `POST` |
+   | URL | `https://REF-PROJECT.supabase.co/rest/v1/rpc/receive_payment` |
+   | Header | `apikey` berisi publishable key Supabase |
+   | Header | `x-payment-key` berisi API key dari langkah 2 |
+   | Header | `Accept` berisi `text/plain` |
+   | Content Body | Tipe `text/plain`, isi teksnya di bawah |
+   | Response | Simpan ke variabel teks baru `hasil`, dan aktifkan "Block next action until complete" |
+   | Action 2 | Display Notification dengan isi `{v=hasil}` |
+
+   Isi Content Body, tiga baris:
+
+   ```
+   {not_app_package}
+   {not_title}
+   {notification}
+   ```
+
+5. Coba dengan pesanan paling murah dan bayar sungguhan dari akun lain. HP toko harus menampilkan "LUNAS AEL-..." beserta User ID pembeli. Ulangi untuk DANA, GoPay, SeaBank, dan QRIS.
+
+Semua notifikasi yang diterima tercatat 30 hari di Table Editor > `payment_notices`. Kolom `result`-nya:
+
+| Result | Arti |
+|---|---|
+| `paid` | Cocok, pesanan sudah ditandai lunas |
+| `duplicate` | Pesanannya sudah lunas sebelumnya. Cek apakah pembeli membayar dua kali |
+| `unmatched` | Uang masuk, tapi totalnya tidak cocok dengan pesanan mana pun |
+| `unreadable` | Bukan uang masuk, atau nominalnya meragukan |
+
+Kalau uang sungguhan tercatat `unreadable`, berarti kalimat notifikasi aplikasinya belum dikenali. Sesuaikan polanya di fungsi `receive_payment`.
+
+Pesanan harus dibayar dalam 24 jam. Total yang sama tidak dipakai pesanan lain selama 48 jam.
+
+`used_at` di tabel `payment_key` adalah waktu laporan terakhir dari HP. Kalau sudah lama tidak berubah padahal ada pembayaran, cek HP-nya.
 
 ## Mengubah harga, produk, atau pembayaran
 
