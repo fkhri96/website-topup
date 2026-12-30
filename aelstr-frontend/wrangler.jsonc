@@ -1,0 +1,10 @@
+{
+  // Harus sama dengan nama Worker di dashboard Cloudflare, kalau beda build gagal
+  "name": "aelstr",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./dist/",
+    // Alamat seperti /transaksi diarahkan ke index.html, jadi tidak 404 saat dibuka langsung
+    "not_found_handling": "single-page-application"
+  }
+}

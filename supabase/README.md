@@ -175,8 +175,20 @@ npx supabase db query --remote -f supabase/seed.sql
 
 Perintah ini mengembalikan semua harga ke isi `seed.sql`, termasuk yang sudah diubah lewat dashboard.
 
-## Sebelum online
+## Online di Cloudflare
 
-- Ganti `site_url` di `config.jsonc` dengan alamat website, lalu ulangi `config push`.
-- Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` di pengaturan hosting frontend.
-- Arahkan semua alamat di hosting frontend ke `index.html`, supaya halaman seperti `/transaksi` tidak 404 saat dibuka langsung.
+Website dipasang sebagai Cloudflare Worker yang tersambung ke repo GitHub ini. Setiap `git push` ke `main` memperbarui website sendiri. Pengaturannya ada di `aelstr-frontend/wrangler.jsonc`.
+
+Isian saat menyambungkan repo:
+
+| Isian | Nilai |
+| --- | --- |
+| Nama Worker | `aelstr`, harus sama dengan `name` di `wrangler.jsonc` |
+| Root directory | `aelstr-frontend` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build variables | `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`, nilainya sama dengan `.env.local` |
+
+Variabelnya dibaca saat build. Kalau diisi atau diubah belakangan, jalankan build ulang.
+
+Setelah alamat website didapat, ganti `site_url` di `config.jsonc` dengan alamat itu, lalu ulangi `config push`.
