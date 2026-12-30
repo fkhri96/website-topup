@@ -35,6 +35,7 @@ export default function Home() {
 
   return (
     <div className="page">
+      <h1 className="sr-only">Top up game di AelSTR</h1>
       <Banner />
 
       <Reveal>

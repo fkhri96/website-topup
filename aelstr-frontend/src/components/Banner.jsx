@@ -1,88 +1,118 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
-const slides = [
+const SLIDES = [
   {
+    slug: 'mobile-legends',
+    name: 'Mobile Legends',
     title: 'Top up Diamond Mobile Legends',
-    text: 'Pilih nominal, bayar lewat QRIS, diamond kami kirim.',
-    tag: 'Event Resmi',
+    text: 'Isi User ID dan Zone ID, lalu bayar lewat QRIS.',
     image: '/banners/mlbb.jpg',
-    fallback: 'linear-gradient(120deg, #1D2F7A 0%, #7A1B3D 100%)',
+    position: '50% 40%',
   },
   {
+    slug: 'free-fire',
+    name: 'Free Fire',
     title: 'Top up Diamond Free Fire',
-    text: 'Pilih nominal, isi User ID, bayar, selesai.',
-    tag: 'Terlaris',
+    text: 'Cukup isi User ID, lalu bayar lewat QRIS.',
     image: '/banners/freefire.jpg',
-    fallback: 'linear-gradient(120deg, #7A1B1B 0%, #2A1E12 100%)',
+    position: '50% 40%',
   },
   {
+    slug: 'genshin-impact',
+    name: 'Genshin',
     title: 'Top up Genesis Crystal Genshin',
-    text: 'Isi ulang Genesis Crystal untuk petualanganmu di Teyvat.',
-    tag: 'Baru',
+    text: 'Isi User ID dan server, lalu bayar lewat QRIS.',
     image: '/banners/genshin.jpg',
-    fallback: 'linear-gradient(120deg, #13344A 0%, #1D2F7A 100%)',
+    position: '50% 50%',
   },
 ];
 
 const PERKS = ['Tanpa wajib login', 'QRIS & e-wallet', 'CS lewat WhatsApp'];
 
+const wantsLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Banner() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(() => !wantsLessMotion());
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
+    if (!playing || held) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 6000);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [playing, held]);
 
-  const s = slides[index];
-
-  const scrollToCatalog = () => {
-    document.querySelector('.search-row')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const pick = (i) => {
+    setIndex(i);
+    setPlaying(false);
   };
 
   return (
     <section
       className="banner"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      aria-label="Game pilihan"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
     >
-      <div
-        key={`bg-${index}`}
-        className="banner-bg"
-        style={{ backgroundImage: `url('${s.image}'), ${s.fallback}` }}
-      />
-      <div className="banner-shade" />
+      <div className="banner-media" aria-hidden="true">
+        {SLIDES.map((s, i) => (
+          <img
+            key={s.slug}
+            src={s.image}
+            alt=""
+            width="1400"
+            height="788"
+            fetchPriority={i === 0 ? 'high' : 'low'}
+            className={i === index ? 'active' : ''}
+            style={{ objectPosition: s.position }}
+          />
+        ))}
+      </div>
 
-      <div key={`copy-${index}`} className="banner-copy">
-        <span className="chip">{s.tag}</span>
-        <h1>{s.title}</h1>
-        <p>{s.text}</p>
-
-        <button className="banner-cta" onClick={scrollToCatalog}>
-          Top up sekarang
-          <span aria-hidden="true">→</span>
-        </button>
+      <div className="banner-body">
+        <div className="banner-copies">
+          {SLIDES.map((s, i) => (
+            <div key={s.slug} className={i === index ? 'banner-copy active' : 'banner-copy'}>
+              <h2>{s.title}</h2>
+              <p>{s.text}</p>
+              <Link className="banner-cta" to={`/game/${s.slug}`}>
+                Pilih nominal
+              </Link>
+            </div>
+          ))}
+        </div>
 
         <ul className="banner-perks">
           {PERKS.map((perk) => (
             <li key={perk}>{perk}</li>
           ))}
         </ul>
-      </div>
 
-      <div className="banner-dots" role="tablist">
-        {slides.map((_, i) => (
+        <div className="banner-nav">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.slug}
+              type="button"
+              aria-current={i === index ? 'true' : undefined}
+              onClick={() => pick(i)}
+            >
+              {s.name}
+            </button>
+          ))}
           <button
-            key={i}
-            role="tab"
-            aria-selected={i === index}
-            aria-label={`Slide ${i + 1}`}
-            className={i === index ? 'dot active' : 'dot'}
-            onClick={() => setIndex(i)}
-          />
-        ))}
+            type="button"
+            className="banner-pause"
+            aria-label={playing ? 'Hentikan pergantian banner' : 'Putar banner otomatis'}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 5l12 7-12 7z'} />
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
   );
