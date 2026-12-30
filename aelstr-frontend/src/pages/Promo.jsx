@@ -4,32 +4,25 @@ import { PROMOS } from '../data/promos.js';
 
 export default function Promo() {
   return (
-    <div className="page promo-page">
-      <div className="promo-head">
+    <div className="page">
+      <header className="page-head">
         <h1>Promo</h1>
-        <p className="muted">Potongan harga dan bonus yang sedang berjalan di AelSTR.</p>
-      </div>
+        <p>Potongan harga dan bonus yang sedang berjalan di AelSTR.</p>
+      </header>
 
-      <div className="promo-grid">
-        {PROMOS.map((p) => (
-          <PromoCard key={p.id} promo={p} />
-        ))}
-      </div>
-
-      {PROMOS.length === 0 && (
-        <div className="card promo-empty">
+      {PROMOS.length > 0 ? (
+        <div className="promo-grid">
+          {PROMOS.map((p) => (
+            <PromoCard key={p.id} promo={p} />
+          ))}
+        </div>
+      ) : (
+        <section className="promo-empty">
           <h2>Belum ada promo saat ini</h2>
-          <p className="muted">Semua harga di katalog sudah harga akhir, tanpa kode tambahan.</p>
-        </div>
+          <p>Harga di katalog sudah harga akhir, jadi kamu bisa langsung top up tanpa kode.</p>
+          <Link to="/" className="btn solid">Lihat katalog</Link>
+        </section>
       )}
-
-      <div className="promo-cta card">
-        <div>
-          <h2 className="card-title">Mau top up sekarang?</h2>
-          <p className="muted small">Pilih game favoritmu, lalu bayar lewat QRIS.</p>
-        </div>
-        <Link to="/" className="btn solid">Lihat katalog</Link>
-      </div>
     </div>
   );
 }

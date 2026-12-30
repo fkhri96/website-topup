@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { rupiah } from '../api.js';
+import { splitProductName } from '../lib/productName.js';
 
 const VISIBLE = 12;
 
@@ -13,16 +14,7 @@ export default function ProductSection({ title, products, selectedId, onSelect }
 
       <div className="product-grid">
         {shown.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={selectedId === p.id ? 'product selected' : 'product'}
-            aria-pressed={selectedId === p.id}
-            onClick={() => onSelect(p)}
-          >
-            <strong>{p.name}</strong>
-            <span className="price">{rupiah(p.price)}</span>
-          </button>
+          <ProductCard key={p.id} product={p} selected={selectedId === p.id} onSelect={onSelect} />
         ))}
       </div>
 
@@ -37,5 +29,25 @@ export default function ProductSection({ title, products, selectedId, onSelect }
         </button>
       )}
     </section>
+  );
+}
+
+function ProductCard({ product, selected, onSelect }) {
+  const { amount, unit, bonus } = splitProductName(product.name);
+
+  return (
+    <button type="button" className="product" aria-pressed={selected} onClick={() => onSelect(product)}>
+      <span className="product-name">
+        {amount && <strong>{amount} </strong>}
+        <span>{unit}</span>
+      </span>
+      {bonus && <small>{bonus}</small>}
+      <span className="price">{rupiah(product.price)}</span>
+      {selected && (
+        <svg className="product-check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.5">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      )}
+    </button>
   );
 }

@@ -26,7 +26,7 @@ export default function Verify() {
 
   if (!email) {
     return (
-      <AuthLayout>
+      <AuthLayout page="verify">
         <h1>Kode ini untuk email yang mana?</h1>
         <p className="auth-sub">Daftar atau masuk dulu, lalu kode OTP dikirim ke email kamu.</p>
         <Link to="/masuk" className="btn solid auth-submit">Ke halaman masuk</Link>
@@ -68,7 +68,7 @@ export default function Verify() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout page="verify">
       <h1>Masukkan kode OTP</h1>
       <p className="auth-sub">
         Kode 6 digit sudah dikirim ke <strong>{email}</strong> dan berlaku 5 menit.
@@ -76,7 +76,7 @@ export default function Verify() {
       </p>
 
       {error && <p className="alert" role="alert">{error}</p>}
-      {info && <p className="info" role="status">{info}</p>}
+      {info && <p className="alert ok" role="status">{info}</p>}
 
       <form className="auth-form" onSubmit={handleVerify}>
         <div className="field">
@@ -95,7 +95,7 @@ export default function Verify() {
             <div className="otp-slots" aria-hidden="true">
               {Array.from({ length: 6 }, (_, i) => (
                 <span key={i} className={i === Math.min(code.length, 5) ? 'active' : ''}>
-                  {code[i]}
+                  <b>{code[i]}</b>
                 </span>
               ))}
             </div>

@@ -1,11 +1,9 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { waLink } from '../data/contact.js';
+import { INSTAGRAM, waLink } from '../data/contact.js';
 import { confirmBox, toastSuccess } from '../lib/alert.js';
 
-const IG_USERNAME = 'ryalways';
-
-export default function Navbar() {
+export default function Navbar({ showAccount }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -28,10 +26,10 @@ export default function Navbar() {
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="AelSTR beranda">
-        <img src="/logo.png" alt="AelSTR" className="brand-logo" />
+        <img src="/logo-wide.webp" alt="AelSTR" className="brand-logo" width="640" height="256" />
       </Link>
 
-      <nav className="topnav">
+      <nav className="topnav" aria-label="Menu utama">
         <NavLink to="/" end>Topup</NavLink>
         <NavLink to="/transaksi">Cek Transaksi</NavLink>
         <NavLink to="/promo">Promo</NavLink>
@@ -56,12 +54,12 @@ export default function Navbar() {
           </a>
 
           <a
-            href={`https://instagram.com/${IG_USERNAME}`}
+            href={INSTAGRAM.url}
             target="_blank"
             rel="noopener noreferrer"
             className="social-link ig"
-            aria-label={`Instagram @${IG_USERNAME}`}
-            title={`@${IG_USERNAME}`}
+            aria-label={`Instagram ${INSTAGRAM.handle}`}
+            title={INSTAGRAM.handle}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -79,7 +77,7 @@ export default function Navbar() {
                 Keluar
               </button>
             </>
-          ) : (
+          ) : showAccount && (
             <>
               <Link to="/masuk" className="btn ghost">Masuk</Link>
               <Link to="/daftar" className="btn solid">Daftar</Link>

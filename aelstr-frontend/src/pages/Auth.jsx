@@ -5,14 +5,13 @@ import AuthLayout from '../components/AuthLayout.jsx';
 import PasswordField from '../components/PasswordField.jsx';
 import { toastSuccess, toastInfo } from '../lib/alert.js';
 
-function TextField({ label, hint, ...inputProps }) {
+function TextField({ label, ...inputProps }) {
   const id = useId();
 
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} required {...inputProps} />
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      <input id={id} required {...inputProps} />
     </div>
   );
 }
@@ -77,13 +76,14 @@ export default function Auth({ mode }) {
   };
 
   return (
-    <AuthLayout>
-      <nav className="auth-switch" aria-label="Masuk atau daftar" onClick={() => setError('')}>
-        <Link to="/masuk" aria-current={isLogin ? 'page' : undefined}>Masuk</Link>
-        <Link to="/daftar" aria-current={isLogin ? undefined : 'page'}>Daftar</Link>
+    <AuthLayout page={mode}>
+      <nav className="auth-switch tabs" aria-label="Masuk atau daftar" onClick={() => setError('')}>
+        <Link to="/masuk" className="tab" aria-current={isLogin ? 'page' : undefined}>Masuk</Link>
+        <Link to="/daftar" className="tab" aria-current={isLogin ? undefined : 'page'}>Daftar</Link>
       </nav>
 
-      <h1>{isLogin ? 'Selamat datang kembali' : 'Buat akun AelSTR'}</h1>
+      <h1>{isLogin ? 'Masuk ke akunmu' : 'Buat akun baru'}</h1>
+      {!isLogin && <p className="auth-sub">Kode 6 digit untuk mengaktifkannya dikirim ke emailmu.</p>}
 
       {error && <p className="alert" role="alert">{error}</p>}
 
@@ -104,7 +104,6 @@ export default function Auth({ mode }) {
           label="Email"
           type="email"
           placeholder="nama@email.com"
-          hint={isLogin ? '' : 'Kode 6 digit untuk mengaktifkan akun dikirim ke email ini.'}
           value={form.email}
           onChange={update('email')}
           autoComplete="email"
