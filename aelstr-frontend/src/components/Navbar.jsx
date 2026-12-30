@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { INSTAGRAM, waLink } from '../data/contact.js';
 import { confirmBox, toastSuccess } from '../lib/alert.js';
+import Logo from './Logo.jsx';
 
 export default function Navbar({ showAccount }) {
   const { user, logout } = useAuth();
@@ -26,7 +27,7 @@ export default function Navbar({ showAccount }) {
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="AelSTR beranda">
-        <img src="/logo-wide.webp" alt="AelSTR" className="brand-logo" width="640" height="256" />
+        <Logo className="brand-logo" />
       </Link>
 
       <nav className="topnav" aria-label="Menu utama">

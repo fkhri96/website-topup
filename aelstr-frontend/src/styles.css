@@ -797,7 +797,7 @@ main { flex: 1; }
   margin: 0 auto;
   padding: 40px 28px 32px;
 }
-.footer-brand img { display: block; width: 160px; height: auto; }
+.footer-brand img { display: block; }
 .footer p { margin: 0; }
 .footer-brand p { margin-top: 8px; color: var(--muted); }
 .footer nav { display: grid; align-content: start; }

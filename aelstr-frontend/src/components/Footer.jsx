@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { INSTAGRAM, waLink } from '../data/contact.js';
+import Logo from './Logo.jsx';
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <img src="/logo-wide.webp" alt="AelSTR" width="640" height="256" loading="lazy" />
+          <Logo lazy />
           <p>Top up game dan voucher, bayar lewat QRIS.</p>
         </div>
 

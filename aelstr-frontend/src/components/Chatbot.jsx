@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { waLink } from '../data/contact.js';
+import mark from '../assets/logo/mark.webp';
 
 const WA_LINK = waLink();
 
@@ -116,14 +117,14 @@ export default function Chatbot() {
     <>
       {!open && (
         <button className="bot-launcher" onClick={() => setOpen(true)} aria-label="Buka chat AelSTR">
-          <img src="/logo-square.png" alt="" />
+          <img src={mark} alt="" width="60" height="60" />
         </button>
       )}
 
       {open && (
         <section className="bot-panel" role="dialog" aria-label="Chat AelSTR">
           <header className="bot-head">
-            <img src="/logo-square.png" alt="" className="bot-avatar" />
+            <img src={mark} alt="" className="bot-avatar" width="40" height="40" />
             <div className="bot-title">
               <strong>AelSTR Bot</strong>
               <small><span className="online-dot" /> Online</small>
