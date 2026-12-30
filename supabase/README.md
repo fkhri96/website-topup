@@ -82,7 +82,7 @@ Pengganti payment gateway tanpa biaya: HP Android yang menerima notifikasi DANA,
    select public.create_payment_key();
    ```
 
-3. Pasang [MacroDroid](https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid) di HP. Versi gratisnya cukup. Izinkan akses notifikasi, lalu matikan penghemat baterai untuk aplikasi itu.
+3. Pasang [MacroDroid](https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid) di HP. Versi gratisnya cukup. Di Setelan HP, cari **Akses notifikasi** dan nyalakan MacroDroid. Ini berbeda dengan izin menampilkan notifikasi, dan tanpanya trigger tidak pernah jalan. Matikan juga penghemat baterai untuk aplikasi itu. Di Xiaomi, nyalakan **Mulai otomatis**.
 4. Buat satu macro:
 
    | Bagian | Isi |
@@ -91,11 +91,10 @@ Pengganti payment gateway tanpa biaya: HP Android yang menerima notifikasi DANA,
    | Action 1 | HTTP Request, metode `POST` |
    | URL | `https://REF-PROJECT.supabase.co/rest/v1/rpc/receive_payment` |
    | Header | `apikey` berisi publishable key Supabase |
-   | Header | `x-payment-key` berisi API key dari langkah 2 |
-   | Header | `Accept` berisi `text/plain` |
+   | Header | `x-payment-key` berisi API key dari langkah 2. Jangan tambah header `Accept`, karena `text/plain` ditolak Supabase |
    | Content Body | Tipe `text/plain`, isi teksnya di bawah |
    | Response | Simpan ke variabel teks baru `hasil`, dan aktifkan "Block next action until complete" |
-   | Action 2 | Display Notification dengan isi `{v=hasil}` |
+   | Action 2 | Display Notification. Untuk isinya, tekan tombol `...` lalu pilih variabel `hasil` |
 
    Isi Content Body, tiga baris:
 
@@ -105,7 +104,17 @@ Pengganti payment gateway tanpa biaya: HP Android yang menerima notifikasi DANA,
    {notification}
    ```
 
-5. Coba dengan pesanan paling murah dan bayar sungguhan dari akun lain. HP toko harus menampilkan "LUNAS AEL-..." beserta User ID pembeli. Ulangi untuk DANA, GoPay, SeaBank, dan QRIS.
+5. Tekan **⋮** > **Uji tindakan** (Test actions). Balasan yang muncul:
+
+   | Balasan | Arti |
+   |---|---|
+   | `Diabaikan: ...` | Sudah tersambung |
+   | `Kunci salah` | Nama header bukan `x-payment-key`, atau API key-nya bukan yang terbaru |
+   | `Invalid API key` | `apikey` salah |
+   | `None of these media types` | Header `Accept` belum dihapus |
+   | `Empty or invalid json` atau `Could not find the function` | Metode belum `POST`, atau tipe Content Body belum `text/plain` |
+
+6. Coba dengan pesanan paling murah dan bayar sungguhan dari akun lain. HP toko harus menampilkan "LUNAS AEL-..." beserta User ID pembeli. Ulangi untuk DANA, GoPay, SeaBank, dan QRIS.
 
 Semua notifikasi yang diterima tercatat 30 hari di Table Editor > `payment_notices`. Kolom `result`-nya:
 
@@ -120,7 +129,11 @@ Kalau uang sungguhan tercatat `unreadable`, berarti kalimat notifikasi aplikasin
 
 Pesanan harus dibayar dalam 24 jam. Total yang sama tidak dipakai pesanan lain selama 48 jam.
 
-`used_at` di tabel `payment_key` adalah waktu laporan terakhir dari HP. Kalau sudah lama tidak berubah padahal ada pembayaran, cek HP-nya.
+`used_at` di tabel `payment_key` adalah waktu laporan terakhir dari HP. Kalau sudah lama tidak berubah padahal ada pembayaran, cek HP-nya. Kiriman yang ditolak bisa dilihat dengan:
+
+```powershell
+npx supabase logs --remote --service edge --search receive_payment
+```
 
 ## Mengubah harga, produk, atau pembayaran
 
