@@ -1,5 +1,5 @@
 const WA_NUMBER = '6289529026711';
-const IG_USERNAME = 'ryalways';
+const IG_USERNAME = 'ryalwaysv2';
 
 export const waLink = (text) =>
   `https://wa.me/${WA_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
