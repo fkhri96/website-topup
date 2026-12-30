@@ -125,7 +125,7 @@ export default function Auth({ mode }) {
       </form>
 
       <p className="auth-note">
-        Top up tetap bisa tanpa akun. <Link to="/">Lihat katalog</Link>
+        Top up tetap bisa tanpa akun, tapi pesanannya tidak masuk riwayat. <Link to="/">Lihat katalog</Link>
       </p>
     </AuthLayout>
   );

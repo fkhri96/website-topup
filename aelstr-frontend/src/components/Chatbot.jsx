@@ -19,7 +19,7 @@ const RULES = [
   },
   {
     keys: ['transaksi', 'status', 'invoice', 'cek', 'pesanan'],
-    reply: 'Kamu bisa cek status pesanan dengan memasukkan kode invoice (AEL-...) di halaman Cek Transaksi.',
+    reply: 'Kamu bisa cek status pesanan dengan memasukkan kode invoice (AEL-...) di halaman Cek Transaksi. Kalau kamu memesan saat login, pesanannya langsung tampil di sana.',
     link: '/transaksi',
     linkLabel: 'Buka Cek Transaksi',
   },

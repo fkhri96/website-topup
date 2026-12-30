@@ -25,3 +25,7 @@ export const statusOf = (order) => ORDER_STATUS[order.status] ?? { text: order.s
 
 // Lewat batas ini total pesanan bisa dipakai pesanan lain, jadi tidak boleh dibayar lagi
 export const isExpired = (order) => new Date(order.expires_at) < new Date();
+
+/** Label untuk pembeli, yang membedakan pesanan belum dibayar dengan yang batas bayarnya sudah lewat. */
+export const badgeOf = (order) =>
+  order.status === 'pending' && isExpired(order) ? { text: 'Lewat batas bayar', tone: 'bad' } : statusOf(order);

@@ -1,13 +1,17 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
+import OrderHistory from '../components/OrderHistory.jsx';
 import PaymentPanel from '../components/PaymentPanel.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { waLink } from '../data/contact.js';
-import { ORDER_STATUS, statusOf } from '../data/orderStatus.js';
+import { badgeOf, ORDER_STATUS } from '../data/orderStatus.js';
 import { useOrderPolling } from '../lib/useOrderPolling.js';
 
 export default function CheckOrder() {
   const { state } = useLocation();
+  const { user, ready } = useAuth();
+  const resultRef = useRef(null);
   const [invoice, setInvoice] = useState(state?.invoice ?? '');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(Boolean(state?.invoice));
@@ -41,7 +45,23 @@ export default function CheckOrder() {
     fetchOrder(code);
   };
 
-  const status = order ? statusOf(order) : null;
+  // Detailnya muncul di atas daftar, jadi layar dan fokus dipindahkan ke sana
+  const openOrder = (next) => {
+    setError('');
+    setInvoice(next.invoice_code);
+    setOrder(next);
+    requestAnimationFrame(() => {
+      resultRef.current?.focus({ preventScroll: true });
+      resultRef.current?.scrollIntoView();
+    });
+
+    // Daftarnya bisa sudah lama terbuka. Statusnya dipastikan lagi supaya pesanan yang lunas tidak dibayar dua kali.
+    api.getOrder(next.invoice_code)
+      .then((fresh) => setOrder((shown) => (shown?.invoice_code === fresh.invoice_code ? fresh : shown)))
+      .catch(() => {});
+  };
+
+  const status = order ? badgeOf(order) : null;
 
   return (
     <div className="page">
@@ -73,7 +93,12 @@ export default function CheckOrder() {
           {error && <p className="alert check-alert" role="alert">{error}</p>}
 
           {order && (
-            <section className="card order-result" aria-label={`Pesanan ${order.invoice_code}`}>
+            <section
+              ref={resultRef}
+              tabIndex={-1}
+              className="card order-result"
+              aria-label={`Pesanan ${order.invoice_code}`}
+            >
               <div className="order-top">
                 <div>
                   <p className="muted small">Kode invoice</p>
@@ -115,6 +140,14 @@ export default function CheckOrder() {
                 </section>
               )}
             </section>
+          )}
+
+          {user && <OrderHistory key={user.id} current={order} onSelect={openOrder} />}
+          {ready && !user && (
+            <p className="history-guest">
+              Punya akun? <Link to="/masuk" state={{ from: '/transaksi' }}>Masuk</Link> untuk melihat
+              pesanan yang kamu buat saat login.
+            </p>
           )}
         </div>
 

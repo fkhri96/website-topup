@@ -65,6 +65,9 @@ export const api = {
     return order;
   },
 
+  // Pesanan milik akun yang sedang login
+  getMyOrders: async () => unwrap(await getSupabase().rpc('my_orders')),
+
   isAdmin: async () => unwrap(await getSupabase().rpc('is_admin')),
 
   getAdminOrders: async (status, search) =>
