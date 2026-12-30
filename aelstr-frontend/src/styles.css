@@ -656,7 +656,15 @@ main { flex: 1; }
 .checkout-total { display: grid; gap: 2px; margin: 0 0 16px; }
 .checkout-total strong { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1.25; }
 .buy-btn { width: 100%; min-height: 50px; font-size: 16px; }
-.checkout-note { margin: 14px 0 0; color: #a3adc0; font-size: 14px; }
+.checkout-methods { margin-top: 18px; }
+.checkout-methods p { margin: 0 0 10px; color: #a3adc0; font-size: 14px; }
+.checkout-methods ul {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin: 0; padding: 0;
+  list-style: none;
+}
+.checkout-methods li { display: grid; place-items: center; height: 38px; padding: 0 6px; border-radius: 6px; background: #fff; }
+.checkout-methods img { width: 100%; height: 22px; object-fit: contain; }
 
 .alert {
   margin: 0 0 16px;
@@ -671,11 +679,12 @@ main { flex: 1; }
 
 .invoice { margin: 4px 0 18px; font-family: var(--display); font-size: 18px; }
 
-/* ---------- Pembayaran QRIS ---------- */
+/* ---------- Pembayaran ---------- */
 .pay-dialog {
-  width: min(420px, calc(100vw - 24px));
+  width: min(800px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
   padding: 20px;
@@ -689,9 +698,9 @@ main { flex: 1; }
 .pay-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
-.pay-head h2 { font-family: var(--display); font-size: 18px; margin: 0; }
+.pay-head h2 { font-family: var(--display); font-size: clamp(16px, 4.8vw, 18px); margin: 0; }
 .pay-close {
   width: 44px; height: 44px;
   margin: -6px -8px -6px 0;
@@ -704,45 +713,117 @@ main { flex: 1; }
 .pay-close:hover { background: var(--surface-2); color: var(--text); }
 .pay-close:active { background: var(--line); }
 
-.qris-pay { display: grid; gap: 16px; }
+/* Susunan mengikuti lebar panel, karena panel ini dipakai di dialog dan di Cek Transaksi */
+.pay-panel { container: pay / inline-size; }
+.pay-layout { display: flex; flex-direction: column; gap: 18px; }
 
 /* Struk putih: QR paling mudah di-scan di atas putih, dan jadi satu-satunya bidang terang di halaman */
 .slip {
   --slip-ink: #12151d;
   --slip-muted: #565f70;
+  container: slip / inline-size;
   overflow: hidden;
+  width: 100%; max-width: 380px;
+  margin: 0 auto;
   border-radius: var(--radius);
   background: #fff;
   color: var(--slip-ink);
   text-align: center;
 }
-.slip-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px 0;
+
+/* Tab yang dipilih menyatu dengan struk, yang lain tenggelam di baliknya */
+.pay-methods {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0; padding: 0; border: 0;
+  background: #ccd2dd;
 }
-.slip-mark { font-family: var(--display); font-size: 20px; font-weight: 800; }
-.slip-merchant { display: grid; text-align: right; line-height: 1.35; }
-.slip-merchant small { color: var(--slip-muted); font-size: 12px; }
+.pay-methods label {
+  position: relative;
+  display: grid; place-items: center;
+  min-height: 56px;
+  padding: 0 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.pay-methods img { width: 100%; max-width: 76px; height: 28px; object-fit: contain; }
+.pay-methods label:hover { background: #dde2ea; }
+.pay-methods label:active { background: #c0c7d4; }
+.pay-methods label:has(:checked) { background: #fff; box-shadow: inset 0 3px 0 var(--red); }
+.pay-methods label:has(:focus-visible) { outline: 2px solid var(--slip-ink); outline-offset: -5px; border-radius: 8px; }
+
+.slip-body {
+  display: grid; align-content: center; justify-items: center;
+  min-height: 220px;
+  padding: 18px 20px 0;
+}
+.slip-merchant { display: grid; margin: 0 0 12px; line-height: 1.35; }
+.slip-merchant strong { font-family: var(--display); font-size: 17px; }
+.slip-merchant small { color: var(--slip-muted); font-size: 13px; }
+
+/* Sudut bingkai mengikuti bentuk logo QRIS */
+.slip-frame {
+  --corner: 26px;
+  position: relative;
+  width: min(276px, 100%);
+  padding: 14px;
+}
+.slip-frame::before,
+.slip-frame::after {
+  content: '';
+  position: absolute;
+  width: var(--corner); height: var(--corner);
+  border: solid var(--slip-ink);
+}
+.slip-frame::before { top: 0; left: 0; border-width: 4px 0 0 4px; border-top-left-radius: 8px; }
+.slip-frame::after { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 8px; }
 /* Ukuran ditulis di atribut style oleh pustaka QR, jadi perlu !important */
 .slip-qr {
   display: block;
-  width: min(280px, 100%) !important;
+  width: 100% !important;
   height: auto !important;
   aspect-ratio: 1;
-  margin: 4px auto 0;
 }
-.slip-total {
-  margin: 0;
-  padding: 0 20px 18px;
-  font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1.2;
+
+.slip-number { display: grid; gap: 6px; margin: 0 0 20px; color: var(--slip-muted); font-size: 15px; }
+.slip-number strong {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.36em;
+  font-family: var(--display); font-size: clamp(15px, 7.4cqi, 26px); font-weight: 800; line-height: 1.3;
+  color: var(--slip-ink);
 }
+.slip-copy,
+.slip-copy-total {
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.slip-copy { min-width: min(200px, 100%); padding: 8px 24px; border: 0; background: var(--slip-ink); color: #fff; }
+.slip-copy:hover { background: #333b4d; }
+.slip-copy-total { min-height: 44px; padding: 8px 12px; border: 1px solid #7b8597; background: transparent; }
+.slip-copy-total:hover { background: #eceff4; }
+.slip :is(.slip-copy, .slip-copy-total):active { transform: scale(0.98); }
+.slip :is(.slip-copy, .slip-copy-total):focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.slip-total { min-height: 90px; padding: 14px 20px 18px; color: var(--slip-muted); font-size: 14px; }
+.slip-total p { display: grid; margin: 0; }
+.slip-total strong {
+  font-family: var(--display); font-size: clamp(20px, 9.4cqi, 28px); font-weight: 800; line-height: 1.25;
+  color: var(--slip-ink);
+}
+/* Dengan tombol salin: bersebelahan, atau tombol turun selebar struk kalau nominalnya panjang */
+.slip-total:has(button) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; text-align: left; }
+.slip-total:has(button) p { flex: 999 0 auto; }
+.slip-total:has(button) strong { font-size: 22px; }
+.slip-total button { flex: 1 0 88px; color: var(--slip-ink); font-size: 14px; }
+
 .slip-stub {
   position: relative;
   display: grid; gap: 2px;
   padding: 14px 20px 16px;
   border-top: 2px dashed #b9c0cc;
-  font-size: 13px;
+  font-size: 14px;
+  text-wrap: balance;
   color: var(--slip-muted);
 }
 .slip-stub strong { font-family: var(--display); font-size: 15px; color: var(--slip-ink); }
@@ -758,34 +839,63 @@ main { flex: 1; }
 .slip-stub::before { left: -10px; }
 .slip-stub::after { right: -10px; }
 
-.qris-steps {
-  display: grid; gap: 8px;
-  margin: 0; padding-left: 20px;
-  font-size: 14px;
+.pay-steps {
+  counter-reset: step;
+  display: grid; gap: 14px;
+  margin: 0; padding: 0;
+  list-style: none;
 }
-.qris-steps li::marker { color: var(--muted); font-weight: 700; }
-
-.qris-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.qris-actions .btn {
+.pay-steps li {
+  counter-increment: step;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px;
+}
+.pay-steps li::before {
+  content: counter(step);
   display: grid; place-items: center;
-  min-height: 46px;
-  padding: 10px 12px;
-  text-align: center;
+  height: 24px;
+  background: var(--surface-2);
+  font-family: var(--display); font-size: 13px; font-weight: 800;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
-.qris-actions .btn.solid:hover { background: #9c1c30; }
-.qris-actions .btn:active { transform: translateY(1px); }
+
+.pay-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.pay-actions .btn { min-height: 48px; padding: 8px 12px; text-align: center; }
+.pay-actions .alert { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+/* Di layar sempit tombol menempel di bawah, jadi tidak perlu menggulir dulu untuk mencarinya */
+.pay-dialog .pay-actions {
+  position: sticky; bottom: -20px;
+  margin: 0 -20px -20px;
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  /* Menutup celah tipis di tepi bawah dialog */
+  box-shadow: 0 4px 0 var(--surface);
+}
+
+@container pay (min-width: 600px) {
+  .pay-layout {
+    display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+    gap: 24px 32px;
+  }
+  .slip { grid-row: 1 / 3; }
+  /* Tinggi sama di semua cara bayar supaya tab tidak bergeser saat berpindah */
+  .slip-body { min-height: 358px; }
+  .pay-steps { gap: 18px; padding-top: 14px; font-size: 16px; }
+  .pay-layout .pay-actions {
+    position: static;
+    grid-auto-flow: row;
+    align-self: end;
+    margin: 0; padding: 0; border: 0; box-shadow: none;
+  }
+  .pay-actions .alert { grid-row: auto; }
+}
 
 .order-pay {
   margin-top: 18px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
-.order-pay h2 { font-family: var(--display); font-size: 16px; margin: 0 0 12px; }
-.order-pay .qris-pay { max-width: 380px; margin: 0 auto; }
-
-@media (max-width: 350px) {
-  .qris-actions { grid-template-columns: 1fr; }
-}
+.order-pay h2 { font-family: var(--display); font-size: 18px; margin: 0 0 16px; }
 
 /* ---------- Footer ---------- */
 .footer { border-top: 1px solid var(--line); background: #0a0c12; }
@@ -878,7 +988,7 @@ main { flex: 1; }
   }
   .checkout h2,
   .checkout-list,
-  .checkout-note,
+  .checkout-methods,
   .checkout-pay::before,
   .checkout-pay::after { display: none; }
   .checkout-pay {

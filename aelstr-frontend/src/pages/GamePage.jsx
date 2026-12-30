@@ -4,6 +4,7 @@ import { api, rupiah } from '../api.js';
 import GameArt from '../components/GameArt.jsx';
 import PayDialog from '../components/PayDialog.jsx';
 import ProductSection from '../components/ProductSection.jsx';
+import { PAYMENT_METHODS } from '../data/payment.js';
 
 // Di atas jumlah ini, kelompok nominal ditampilkan satu per satu lewat tombol
 const MAX_OPEN_SECTIONS = 3;
@@ -117,7 +118,7 @@ export default function GamePage() {
         <div className="game-hero-text">
           <h1>{game.name}</h1>
           <p>{game.publisher}</p>
-          <p className="game-hero-how">Isi {fieldNames}, pilih nominal, lalu bayar lewat QRIS.</p>
+          <p className="game-hero-how">Isi {fieldNames}, pilih nominal, lalu bayar.</p>
         </div>
       </header>
 
@@ -192,7 +193,7 @@ export default function GamePage() {
           {formError.text && <p className="alert" role="alert">{formError.text}</p>}
           {unpaidInvoice && (
             <p className="alert info" role="status">
-              Pesanan <strong>{unpaidInvoice}</strong> tersimpan. QR-nya bisa dibuka lagi di{' '}
+              Pesanan <strong>{unpaidInvoice}</strong> tersimpan. Lanjutkan pembayarannya di{' '}
               <Link to="/transaksi" state={{ invoice: unpaidInvoice }}>Cek Transaksi</Link>.
             </p>
           )}
@@ -211,9 +212,16 @@ export default function GamePage() {
               {submitting ? 'Memproses...' : 'Beli sekarang'}
             </button>
           </div>
-          <p className="checkout-note">
-            QR QRIS dengan nominal yang sudah terisi muncul setelah ini. Scan dari aplikasi bank atau e-wallet.
-          </p>
+          <div className="checkout-methods">
+            <p>Pilih cara bayar di langkah berikutnya</p>
+            <ul>
+              {PAYMENT_METHODS.map((m) => (
+                <li key={m.id}>
+                  <img src={m.logo} alt={m.name} width="56" height="22" />
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
 

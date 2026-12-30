@@ -30,9 +30,9 @@ const RULES = [
     linkLabel: 'Lihat Promo',
   },
   {
-    keys: ['bayar', 'pembayaran', 'qris', 'gopay', 'dana', 'shopeepay', 'ewallet', 'transfer'],
+    keys: ['bayar', 'pembayaran', 'qris', 'gopay', 'dana', 'seabank', 'shopeepay', 'ewallet', 'transfer'],
     reply:
-      'Pembayaran lewat QRIS, bisa dari aplikasi bank atau e-wallet seperti DANA, GoPay, dan ShopeePay. Setelah klik "Beli sekarang", QR dengan nominal yang sudah terisi akan muncul. Selesai bayar, kirim buktinya lewat WhatsApp.',
+      'Bisa lewat QRIS dari aplikasi bank atau e-wallet apa saja, atau transfer ke GoPay, DANA, dan SeaBank. Pilihannya muncul setelah kamu klik "Beli sekarang". Selesai bayar, kirim buktinya lewat WhatsApp.',
   },
   {
     keys: ['userid', 'id', 'zone', 'server', 'region', 'akun'],
@@ -67,7 +67,7 @@ const RULES = [
   {
     keys: ['cara', 'beli', 'order', 'pesan', 'topup', 'top', 'up', 'tutorial'],
     reply:
-      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu bayar QRIS yang muncul.\n5. Kirim bukti bayar lewat WhatsApp.',
+      'Caranya mudah:\n1. Pilih game di katalog.\n2. Isi data akun yang diminta.\n3. Pilih nominal.\n4. Klik "Beli sekarang", lalu pilih cara bayar.\n5. Kirim bukti bayar lewat WhatsApp.',
   },
 ];
 

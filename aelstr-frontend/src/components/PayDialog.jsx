@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import QrisPayment from './QrisPayment.jsx';
+import PaymentPanel from './PaymentPanel.jsx';
 
 export default function PayDialog({ order, onClose }) {
   const ref = useRef(null);
@@ -17,7 +17,7 @@ export default function PayDialog({ order, onClose }) {
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      <QrisPayment order={order} />
+      <PaymentPanel order={order} />
     </dialog>
   );
 }

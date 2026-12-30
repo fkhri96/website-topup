@@ -1,6 +1,6 @@
 # AelSTR
 
-Website top up game dengan pembayaran QRIS sendiri.
+Website top up game dengan pembayaran langsung ke akun sendiri: QRIS, GoPay, DANA, dan SeaBank.
 
 ## Susunan folder
 
@@ -8,7 +8,7 @@ Website top up game dengan pembayaran QRIS sendiri.
 |---|---|
 | `aelstr-frontend/` | Website (React dan Vite) |
 | `aelstr-frontend/src/pages/` | Halaman: beranda, game, cek transaksi, promo, login |
-| `aelstr-frontend/src/components/` | Bagian yang dipakai di halaman, misalnya banner dan QRIS |
+| `aelstr-frontend/src/components/` | Bagian yang dipakai di halaman, misalnya banner dan layar pembayaran |
 | `aelstr-frontend/src/data/` | Kontak dan daftar promo |
 | `aelstr-frontend/src/lib/` | Koneksi Supabase dan pembuat QRIS |
 | `aelstr-frontend/src/assets/games/` | Gambar game, dinamai sesuai slug game |

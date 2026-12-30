@@ -199,7 +199,7 @@ function TrackOrder() {
     <section className="track">
       <div>
         <h2>Sudah pesan?</h2>
-        <p>Cek statusnya atau buka lagi QR pembayaranmu dengan kode invoice.</p>
+        <p>Cek statusnya atau lanjutkan pembayaran dengan kode invoice.</p>
       </div>
       <form className="invoice-form" onSubmit={handleSubmit}>
         <label className="field">

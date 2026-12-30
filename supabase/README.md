@@ -49,14 +49,14 @@ npx supabase config push
 npm run dev --prefix aelstr-frontend
 ```
 
-Daftar dengan email sungguhan, masukkan OTP, lalu beli satu produk. QRIS dengan nominal yang sesuai harus muncul.
+Daftar dengan email sungguhan, masukkan OTP, lalu beli satu produk. Layar pembayaran dengan nominal yang sesuai harus muncul, lengkap dengan pilihan QRIS, GoPay, DANA, dan SeaBank.
 
 ## Memproses pesanan
 
-QRIS milik sendiri tidak memberi tahu website saat uang masuk, jadi status pesanan diubah manual.
+Akun milik sendiri tidak memberi tahu website saat uang masuk, jadi status pesanan diubah manual.
 
 1. Pembeli membayar, lalu mengirim bukti dan kode invoice lewat WhatsApp.
-2. Cek di aplikasi DANA apakah uangnya benar-benar masuk dan nominalnya sama. Jangan hanya melihat gambar bukti bayar, karena gambar bisa dipalsukan.
+2. Pesan WhatsApp-nya menyebut cara bayar yang dipakai. Cek di aplikasi itu (QRIS masuk ke DANA) apakah uangnya benar-benar masuk dan nominalnya sama. Jangan hanya melihat gambar bukti bayar, karena gambar bisa dipalsukan.
 3. Buka dashboard Supabase > Table Editor > `orders`, cari kode invoicenya, lalu ubah `status`:
 
 | Status | Arti |
@@ -68,12 +68,13 @@ QRIS milik sendiri tidak memberi tahu website saat uang masuk, jadi status pesan
 
 Pembeli bisa melihat status terbaru di halaman Cek Transaksi.
 
-## Mengubah harga, produk, atau QRIS
+## Mengubah harga, produk, atau pembayaran
 
 - Harga dan nominal: Table Editor > `products`. Untuk berhenti menjual nominal, ubah `is_active` menjadi `false`.
 - Data akun yang diminta tiap game: Table Editor > `games`, kolom `input_fields`.
 - Gambar game: simpan di `aelstr-frontend/src/assets/games` dengan nama slug game, misalnya `honor-of-kings.jpg`. Game tanpa gambar memakai inisial.
 - QRIS: ganti `STATIC_QRIS` di `aelstr-frontend/src/lib/qris.js` dengan isi QRIS yang baru.
+- Nomor GoPay, DANA, dan SeaBank: `aelstr-frontend/src/data/payment.js`. Isi `holder` dengan nama pemilik akun supaya pembeli bisa mencocokkannya sebelum transfer.
 
 Harga di `seed.sql` diambil 30 Desember 2026, yaitu harga acuan ditambah Rp1.000, dan tidak ikut berubah sendiri. Cek harga modal secara berkala supaya tidak rugi.
 

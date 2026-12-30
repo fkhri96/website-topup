@@ -1,14 +1,14 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, rupiah } from '../api.js';
-import QrisPayment from '../components/QrisPayment.jsx';
+import PaymentPanel from '../components/PaymentPanel.jsx';
 import { waLink } from '../data/contact.js';
 
 const STATUS = {
   pending: {
     text: 'Menunggu pembayaran',
     tone: 'wait',
-    meaning: 'Pembayaranmu belum kami terima. QR-nya bisa dibuka lagi di halaman ini.',
+    meaning: 'Pembayaranmu belum kami terima. Kamu masih bisa membayar dari halaman ini.',
   },
   paid: {
     text: 'Sudah dibayar',
@@ -26,8 +26,6 @@ const STATUS = {
     meaning: 'Pesanan tidak bisa diproses. Hubungi CS dan sertakan kode invoice.',
   },
 };
-
-const PAYMENT_LABEL = { qris: 'QRIS' };
 
 export default function CheckOrder() {
   const { state } = useLocation();
@@ -120,9 +118,6 @@ export default function CheckOrder() {
                 <dt>Total</dt>
                 <dd>{rupiah(order.price)}</dd>
 
-                <dt>Metode bayar</dt>
-                <dd>{PAYMENT_LABEL[order.payment_method] ?? order.payment_method}</dd>
-
                 <dt>Tanggal pesan</dt>
                 <dd>
                   {new Date(order.created_at).toLocaleString('id-ID', {
@@ -135,7 +130,7 @@ export default function CheckOrder() {
               {order.status === 'pending' && (
                 <section className="order-pay">
                   <h2>Belum bayar?</h2>
-                  <QrisPayment order={order} />
+                  <PaymentPanel order={order} />
                 </section>
               )}
             </section>

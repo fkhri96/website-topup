@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-brand">
           <Logo lazy />
-          <p>Top up game dan voucher, bayar lewat QRIS.</p>
+          <p>Top up game dan voucher, bayar lewat QRIS, GoPay, DANA, atau SeaBank.</p>
         </div>
 
         <nav aria-label="Menu bawah">

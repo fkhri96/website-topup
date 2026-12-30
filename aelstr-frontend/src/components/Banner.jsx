@@ -29,7 +29,7 @@ const SLIDES = [
   },
 ];
 
-const PERKS = ['Tanpa wajib login', 'QRIS & e-wallet', 'CS lewat WhatsApp'];
+const PERKS = ['Tanpa wajib login', 'QRIS, e-wallet & bank', 'CS lewat WhatsApp'];
 
 const wantsLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
